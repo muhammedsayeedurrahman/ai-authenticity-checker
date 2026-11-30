@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Image, Film, Mic, FileSearch, Layers, LayoutDashboard, Clock, Activity, ShieldAlert, LogOut } from 'lucide-react';
+import { Image, Film, Mic, FileSearch, Layers, LayoutDashboard, Clock, Activity, ShieldAlert, LogOut, Bot } from 'lucide-react';
 import useForensicStore from '../store/useForensicStore';
 import useAuthStore from '../store/useAuthStore';
 import { isAuthEnabled } from '../services/supabase';
@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { to: '/multimodal', icon: Layers,          label: 'Multimodal' },
   { to: '/history',    icon: Clock,           label: 'History' },
   { to: '/complaint',  icon: ShieldAlert,     label: 'Cyber Complaint' },
+  { to: 'https://huggingface.co/spaces/abr-6024/proofyx-hr-bot', icon: Bot, label: 'HR bot', external: true },
 ];
 
 // Desktop rests as an icon-only rail and expands to full width on
@@ -37,7 +38,26 @@ function SidebarLabel({ showLabel, children }) {
   );
 }
 
-function SidebarLink({ to, exact, icon: Icon, label, onClick, showLabel }) {
+function SidebarLink({ to, exact, external, icon: Icon, label, onClick, showLabel }) {
+  if (external) {
+    return (
+      <a
+        href={to}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={label}
+        className={`nav-item w-full group ${showLabel ? '' : 'justify-center gap-0 px-0'}`}
+        onClick={onClick}
+      >
+        <Icon
+          size={17}
+          className="flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-translate-y-0.5"
+        />
+        <SidebarLabel showLabel={showLabel}>{label}</SidebarLabel>
+      </a>
+    );
+  }
+
   return (
     <NavLink
       to={to}
