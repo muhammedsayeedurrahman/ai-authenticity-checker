@@ -170,11 +170,11 @@ export default function VideoAnalysis() {
           <div className="card space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-purple-600 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse" />
                 <span className="label-tag">Video Monitor</span>
               </div>
               {fileMeta && (
-                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 font-semibold border border-purple-200">
+                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-accent-dim text-text-1 font-semibold border border-border-dim">
                   {fileMeta.size} • {fileMeta.type.replace('video/', '').toUpperCase()}
                 </span>
               )}
@@ -190,8 +190,8 @@ export default function VideoAnalysis() {
               }}
               className={`relative w-full rounded-2xl flex flex-col items-center justify-center min-h-[260px] max-h-[380px] overflow-hidden border-2 border-dashed transition-all duration-300 ${
                 videoUrl
-                  ? 'border-purple-300 bg-black/80 shadow-inner'
-                  : 'border-purple-300/80 hover:border-purple-500 bg-purple-50/50 cursor-pointer hover:bg-purple-100/40'
+                  ? 'border-border-mid bg-black/80 shadow-inner'
+                  : 'border-border-mid hover:border-accent bg-bg-inset cursor-pointer hover:bg-accent-dim'
               }`}
             >
               <input
@@ -232,13 +232,13 @@ export default function VideoAnalysis() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center p-6 text-center">
-                  <div className="w-16 h-16 rounded-3xl bg-white border border-purple-200 shadow-md flex items-center justify-center mb-3 text-purple-600 hover:scale-105 transition-transform">
+                  <div className="w-16 h-16 rounded-2xl bg-bg-elevated border border-border-mid shadow-md flex items-center justify-center mb-3 text-accent hover:border-border-glow hover:scale-105 transition-all">
                     <Film size={30} />
                   </div>
-                  <p className="text-sm font-bold text-[#1E1238] mb-1">
+                  <p className="text-sm font-bold text-text-1 mb-1">
                     Upload Video Target
                   </p>
-                  <p className="text-xs text-[#5B4E75] max-w-[240px] mb-4">
+                  <p className="text-xs text-text-2 max-w-[240px] mb-4">
                     Supports MP4, MOV, AVI, WEBM for temporal deepfake frame evaluation
                   </p>
                   <button
@@ -280,10 +280,10 @@ export default function VideoAnalysis() {
           <div className="card space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Settings2 size={15} className="text-purple-700" />
+                <Settings2 size={15} className="text-accent" />
                 <span className="label-tag">Temporal Parameters</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
                 TEMPORAL v2.3
               </span>
             </div>
@@ -302,8 +302,8 @@ export default function VideoAnalysis() {
                       !available ? 'opacity-40 cursor-not-allowed' : ''
                     } ${
                       selected
-                        ? 'bg-purple-100/60 border-purple-400 shadow-sm shadow-purple-500/10'
-                        : 'border-purple-200/60 bg-white/70 hover:border-purple-300'
+                        ? 'bg-accent-dim border-accent/60 shadow-sm shadow-card'
+                        : 'border-border-dim bg-bg-card hover:border-border-mid'
                     }`}
                   >
                     <input
@@ -318,14 +318,14 @@ export default function VideoAnalysis() {
                     <div
                       className={`w-4 h-4 mt-0.5 rounded-full flex items-center justify-center transition-all ${
                         selected
-                          ? 'border-[4px] border-purple-700 bg-white'
-                          : 'border-[1.5px] border-purple-300 bg-transparent'
+                          ? 'border-[4px] border-accent bg-bg-card'
+                          : 'border-[1.5px] border-border-mid bg-transparent'
                       }`}
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">
-                        <span className="text-xs sm:text-sm font-bold text-[#1E1238] flex items-center gap-1.5">
-                          <Icon size={14} className={selected ? 'text-purple-700' : 'text-purple-400'} />
+                        <span className="text-xs sm:text-sm font-bold text-text-1 flex items-center gap-1.5">
+                          <Icon size={14} className={selected ? 'text-accent' : 'text-text-3'} />
                           {opt.label}
                         </span>
                         <span
@@ -335,22 +335,22 @@ export default function VideoAnalysis() {
                                 ? 'bg-amber-500 text-white'
                                 : 'bg-amber-100 text-amber-800'
                               : selected
-                                ? 'bg-purple-700 text-white'
-                                : 'bg-purple-100 text-purple-800'
+                                ? 'bg-accent text-white'
+                                : 'bg-accent-dim text-accent'
                           }`}
                         >
                           {opt.tag}
                         </span>
                       </div>
-                      <p className="text-xs text-[#5B4E75] leading-relaxed">{opt.sub}</p>
+                      <p className="text-xs text-text-2 leading-relaxed">{opt.sub}</p>
                     </div>
                   </label>
                 );
               })}
             </div>
 
-            <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[#8F81A8]">
-              <Info size={12} className="mt-0.5 flex-shrink-0 text-purple-400" />
+            <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-text-3">
+              <Info size={12} className="mt-0.5 flex-shrink-0 text-text-3" />
               Each mode runs a different model — the same video can score differently
               across modes. This reflects methodology, not an unreliable score.
             </p>
@@ -367,13 +367,13 @@ export default function VideoAnalysis() {
                     <X size={15} /> Cancel
                   </button>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-white border border-purple-200 space-y-2 shadow-sm">
+                <div className="p-3.5 rounded-xl bg-bg-inset border border-border-dim space-y-2 shadow-sm">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-purple-700 flex items-center gap-1.5 font-bold">
-                      <Sparkles size={13} className="animate-spin text-purple-600" />
+                    <span className="text-accent flex items-center gap-1.5 font-bold">
+                      <Sparkles size={13} className="animate-spin text-accent" />
                       {VIDEO_SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-purple-500 font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -382,7 +382,7 @@ export default function VideoAnalysis() {
               <button
                 onClick={handleAnalyze}
                 disabled={!file}
-                className="btn-primary w-full py-3.5 text-sm font-bold shadow-md shadow-purple-900/20"
+                className="btn-primary w-full py-3.5 text-sm font-bold shadow-md shadow-card"
               >
                 <Play size={18} />
                 Initiate Video Forensics
@@ -413,36 +413,36 @@ export default function VideoAnalysis() {
                     width={9}
                     speed={90}
                     playing={isAnalyzing}
-                    snakeColor="#6D28D9"
-                    appleColor="#EC4899"
+                    snakeColor="#D89A7B"
+                    appleColor="#F3EEE5"
                     className="gap-[3px]"
                     dotClassName="size-2 rounded-[2px]"
                   />
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-black text-[#1E1238]">
+                  <h3 className="text-lg font-black text-text-1">
                     {isAnalyzing ? 'Decoding Temporal Signal…' : 'Temporal Deepfake Station Ready'}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#5B4E75] mt-1.5 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
                     Upload a video to decode frame streams, calculate temporal consistency curves, and evaluate face-swapping manipulation.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2 text-left">
-                  <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
-                    <div className="text-xs font-bold text-purple-700 mb-1 flex items-center gap-1">
+                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
+                    <div className="text-xs font-bold text-accent mb-1 flex items-center gap-1">
                       <BarChart2 size={13} /> Temporal Risk Curve
                     </div>
-                    <p className="text-[11px] text-[#5B4E75]">
+                    <p className="text-[11px] text-text-2">
                       Visual second-by-second manipulation probability trajectory.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
-                    <div className="text-xs font-bold text-cyan-600 mb-1 flex items-center gap-1">
+                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
+                    <div className="text-xs font-semibold text-text-1 mb-1 flex items-center gap-1.5">
                       <Activity size={13} /> Frame Matrix
                     </div>
-                    <p className="text-[11px] text-[#5B4E75]">
+                    <p className="text-[11px] text-text-2">
                       Detailed breakdown of every extracted frame with model scores.
                     </p>
                   </div>
@@ -456,8 +456,8 @@ export default function VideoAnalysis() {
               <div
                 className={`card p-6 border relative overflow-hidden ${
                   results.risk_percent > 50
-                    ? 'border-rose-300 bg-gradient-to-br from-rose-50 via-white to-rose-50/40 shadow-lg shadow-rose-500/10'
-                    : 'border-emerald-300 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 shadow-lg shadow-emerald-500/10'
+                    ? 'border-risk-critical/45 bg-risk-critical-dim'
+                    : 'border-risk-clear/45 bg-risk-clear-dim'
                 }`}
               >
                 <div className="space-y-1">
@@ -478,7 +478,7 @@ export default function VideoAnalysis() {
                         className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
                           results.fusion_mode === 'corefakenet_fast'
                             ? 'bg-amber-100 text-amber-800 border-amber-200'
-                            : 'bg-purple-100 text-purple-700 border-purple-200'
+                            : 'bg-accent-dim text-accent border-border-dim'
                         }`}
                         title={
                           results.fusion_mode === 'corefakenet_fast'
@@ -490,7 +490,7 @@ export default function VideoAnalysis() {
                       </span>
                     )}
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-[#1E1238] flex items-center gap-2.5">
+                  <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
                     {results.risk_percent > 50 ? (
                       <ShieldAlert className="text-rose-600 flex-shrink-0" size={30} />
                     ) : (
@@ -498,7 +498,7 @@ export default function VideoAnalysis() {
                     )}
                     {results.verdict || 'Temporal Analysis Complete'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#5B4E75] leading-relaxed max-w-xl">
+                  <p className="text-xs sm:text-sm text-text-2 leading-relaxed max-w-xl">
                     {results.explanation || 'Aggregated multi-frame risk score computed across all extracted video frames.'}
                   </p>
                 </div>
@@ -533,17 +533,17 @@ export default function VideoAnalysis() {
                 <div className="sm:col-span-7 card p-5 flex flex-col justify-between space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="label-tag text-[10px]">Frame Telemetry</span>
-                    <span className="text-[10px] font-mono font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
                       {fps} FPS SAMPLING
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="p-3 rounded-2xl bg-white border border-purple-100 text-center shadow-sm">
-                      <p className="text-lg font-black font-mono text-[#1E1238]">
+                    <div className="p-3 rounded-xl bg-bg-inset border border-border-dim text-center shadow-sm">
+                      <p className="text-lg font-black font-mono text-text-1">
                         {results.total_frames_analyzed || 0}
                       </p>
-                      <p className="text-[9px] text-[#8F81A8] font-bold uppercase tracking-wider mt-0.5">Analyzed</p>
+                      <p className="text-[9px] text-text-3 font-bold uppercase tracking-wider mt-0.5">Analyzed</p>
                     </div>
                     <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-center">
                       <p className="text-lg font-black font-mono text-rose-600">
@@ -559,9 +559,9 @@ export default function VideoAnalysis() {
                     </div>
                   </div>
 
-                  <div className="text-xs text-[#8F81A8] flex justify-between pt-1 border-t border-purple-100 font-medium">
+                  <div className="text-xs text-text-3 flex justify-between pt-1 border-t border-border-dim font-medium">
                     <span>Aggregation Logic:</span>
-                    <span className="font-mono text-purple-900 font-bold capitalize">{aggregation.replace('_', ' ')}</span>
+                    <span className="font-mono text-text-1 font-bold capitalize">{aggregation.replace('_', ' ')}</span>
                   </div>
                 </div>
               </div>
@@ -574,10 +574,10 @@ export default function VideoAnalysis() {
                   <div className="card p-5 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Activity size={14} className="text-purple-700" />
+                        <Activity size={14} className="text-accent" />
                         <span className="label-tag">Frame-by-Frame Matrix</span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs font-mono font-bold text-accent bg-accent-dim px-2.5 py-0.5 rounded-full">
                         {results.total_frames_analyzed || 0} Frames Logged
                       </span>
                     </div>
@@ -590,10 +590,10 @@ export default function VideoAnalysis() {
               {results.explanation && (
                 <div className="card p-5 space-y-2">
                   <div className="flex items-center gap-2">
-                    <Sliders size={14} className="text-purple-700" />
+                    <Sliders size={14} className="text-accent" />
                     <span className="label-tag">Temporal Forensics Log</span>
                   </div>
-                  <p className="text-xs font-mono leading-relaxed text-[#5B4E75] p-3.5 rounded-xl bg-purple-50/70 border border-purple-100 whitespace-pre-wrap">
+                  <p className="text-xs font-mono leading-relaxed text-text-2 p-3.5 rounded-xl bg-bg-inset border border-border-dim whitespace-pre-wrap">
                     {results.explanation}
                   </p>
                 </div>

@@ -58,20 +58,64 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-LEGAL_REFERENCES = [
-    ("BNS, 2023 — Section 319", "Cheating by personation (impersonation) — supersedes IPC Section 419"),
-    ("BNS, 2023 — Section 318(4)", "Cheating and dishonestly inducing delivery of property — supersedes IPC Section 420"),
-    ("BNS, 2023 — Section 336(3)", "Forgery for the purpose of cheating — supersedes IPC Section 468"),
-    ("BNS, 2023 — Section 356", "Defamation — supersedes IPC Sections 499/500"),
-    ("IT Act, 2000 — Section 66C", "Identity theft (fraudulent use of a person's identity/likeness)"),
-    ("IT Act, 2000 — Section 66D", "Cheating by personation using a computer resource"),
-    ("IT Act, 2000 — Section 66E", "Violation of privacy (capturing/publishing private images)"),
-    (
+LEGAL_REFERENCES_BY_KEY = {
+    "bns_319": ("BNS, 2023 — Section 319", "Cheating by personation (impersonation) — supersedes IPC Section 419"),
+    "bns_318_4": ("BNS, 2023 — Section 318(4)", "Cheating and dishonestly inducing delivery of property — supersedes IPC Section 420"),
+    "bns_336_3": ("BNS, 2023 — Section 336(3)", "Forgery for the purpose of cheating — supersedes IPC Section 468"),
+    "bns_356": ("BNS, 2023 — Section 356", "Defamation — supersedes IPC Sections 499/500"),
+    "it_66c": ("IT Act, 2000 — Section 66C", "Identity theft (fraudulent use of a person's identity/likeness)"),
+    "it_66d": ("IT Act, 2000 — Section 66D", "Cheating by personation using a computer resource"),
+    "it_66e": ("IT Act, 2000 — Section 66E", "Violation of privacy (capturing/publishing private images)"),
+    "it_rules_2026": (
         "IT Rules (Amendment) 2026 — G.S.R. 120(E)",
         "Governs “Synthetically Generated Information” (deepfakes/AI-generated media) "
         "specifically — labelling, takedown, and intermediary obligations",
     ),
-]
+}
+
+LEGAL_REFERENCES = list(LEGAL_REFERENCES_BY_KEY.values())
+
+INCIDENT_LEGAL_MAPPINGS: dict[str, dict[str, Any]] = {
+    "voice_fraud": {
+        "label": "AI voice impersonation and financial fraud",
+        "track": "Report Other Cyber Crime",
+        "provisions": ["bns_319", "bns_318_4", "it_66d", "it_rules_2026"],
+    },
+    "video_impersonation": {
+        "label": "Fake video impersonation",
+        "track": "Report Other Cyber Crime",
+        "provisions": ["bns_319", "it_66c", "it_66d", "it_rules_2026"],
+    },
+    "intimate_imagery": {
+        "label": "Non-consensual or manipulated intimate imagery",
+        "track": "Report Cyber Crime related to Women/Child",
+        "provisions": ["it_66e", "it_rules_2026"],
+    },
+    "identity_theft": {
+        "label": "Identity theft",
+        "track": "Report Other Cyber Crime",
+        "provisions": ["bns_319", "it_66c", "it_66d", "it_rules_2026"],
+    },
+    "forged_document": {
+        "label": "Forged or manipulated documents",
+        "track": "Report Other Cyber Crime",
+        "provisions": ["bns_336_3", "bns_318_4", "it_66d"],
+    },
+    "defamation_harassment": {
+        "label": "Defamation or harassment",
+        "track": "Report Other Cyber Crime",
+        "provisions": ["bns_356", "it_66e", "it_rules_2026"],
+    },
+}
+
+
+def get_legal_references_for_incident(incident_type: str = "general") -> list[tuple[str, str]]:
+    """Return incident-specific statutory starting references, or all general
+    references if no specific incident category was selected."""
+    entry = INCIDENT_LEGAL_MAPPINGS.get((incident_type or "").strip().lower())
+    if not entry:
+        return LEGAL_REFERENCES
+    return [LEGAL_REFERENCES_BY_KEY[k] for k in entry["provisions"] if k in LEGAL_REFERENCES_BY_KEY]
 
 # Mirrors the portal's own top-level routing choice.
 COMPLAINT_TRACKS = [
@@ -144,9 +188,11 @@ def build_complaint_html(
     if not model_rows:
         model_rows = "<tr><td colspan='2'>No per-model breakdown available for this analysis.</td></tr>"
 
+    incident_type = str(complainant.get("incident_type", "general") or "general").strip().lower()
+    selected_refs = get_legal_references_for_incident(incident_type)
     legal_rows = "".join(
         f"<tr><td>{_esc(section)}</td><td>{_esc(desc)}</td></tr>"
-        for section, desc in LEGAL_REFERENCES
+        for section, desc in selected_refs
     )
 
     track_rows = "".join(

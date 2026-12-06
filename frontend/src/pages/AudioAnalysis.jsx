@@ -224,7 +224,7 @@ export default function AudioAnalysis() {
                 <span className="label-tag">Acoustic Workstation</span>
               </div>
               {audioMeta && (
-                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 font-semibold border border-purple-200">
+                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-accent-dim text-text-1 font-semibold border border-border-dim">
                   {audioMeta.size} • {audioMeta.type.replace('audio/', '').toUpperCase()}
                 </span>
               )}
@@ -251,8 +251,8 @@ export default function AudioAnalysis() {
               }}
               className={`relative w-full rounded-2xl flex flex-col items-center justify-center min-h-[220px] p-5 border-2 border-dashed transition-all duration-300 ${
                 file
-                  ? 'border-purple-300 bg-white/70 shadow-inner'
-                  : 'border-purple-300/80 hover:border-purple-500 bg-purple-50/50 cursor-pointer hover:bg-purple-100/40'
+                  ? 'border-border-mid bg-bg-card shadow-inner'
+                  : 'border-border-mid hover:border-accent bg-bg-inset cursor-pointer hover:bg-accent-dim'
               }`}
             >
               <input
@@ -268,14 +268,14 @@ export default function AudioAnalysis() {
 
               {file ? (
                 <div className="w-full space-y-4">
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-purple-50 border border-purple-100">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-bg-inset border border-border-dim">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-purple-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shadow-sm flex-shrink-0">
                         <FileAudio size={18} />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#1E1238] truncate">{audioMeta?.name}</p>
-                        <p className="text-[10px] text-[#5B4E75] font-mono">{formatTime(duration)} audio clip</p>
+                        <p className="text-xs font-bold text-text-1 truncate">{audioMeta?.name}</p>
+                        <p className="text-[10px] text-text-2 font-mono">{formatTime(duration)} audio clip</p>
                       </div>
                     </div>
                     <button
@@ -295,7 +295,7 @@ export default function AudioAnalysis() {
                   <div className="relative py-2">
                     {isAnalyzing && <div className="scan-beam" />}
 
-                    <div className="flex items-end justify-between gap-[3px] h-20 bg-white p-3 rounded-xl border border-purple-100 shadow-sm">
+                    <div className="flex items-end justify-between gap-[3px] h-20 bg-bg-inset p-3 rounded-xl border border-border-dim shadow-sm">
                       {waveformPeaks.map((peak, idx) => {
                         const progress = duration > 0 ? currentTime / duration : 0;
                         const barProgress = idx / waveformPeaks.length;
@@ -313,8 +313,8 @@ export default function AudioAnalysis() {
                             transition={{ duration: 0.15 }}
                             className={`flex-1 rounded-full transition-colors duration-150 ${
                               isPast
-                                ? 'bg-gradient-to-t from-purple-600 via-indigo-500 to-cyan-400 shadow-[0_0_6px_rgba(6,182,212,0.4)]'
-                                : 'bg-purple-200/70'
+                                ? 'bg-accent'
+                                : 'bg-accent-dim'
                             }`}
                             style={{ height: '100%', transformOrigin: 'bottom' }}
                           />
@@ -332,9 +332,9 @@ export default function AudioAnalysis() {
                       step={0.1}
                       value={currentTime}
                       onChange={handleSeek}
-                      className="w-full h-1.5 rounded-full cursor-pointer appearance-none bg-purple-200 [accent-color:#6D28D9]"
+                      className="w-full h-1.5 rounded-full cursor-pointer appearance-none bg-accent-dim [accent-color:#D9481E]"
                     />
-                    <div className="flex justify-between text-[11px] font-mono font-bold text-[#8F81A8]">
+                    <div className="flex justify-between text-[11px] font-mono font-bold text-text-3">
                       <span>{formatTime(currentTime)}</span>
                       <span>{formatTime(duration)}</span>
                     </div>
@@ -344,12 +344,12 @@ export default function AudioAnalysis() {
                   <div className="flex items-center justify-between pt-1">
                     <button
                       onClick={togglePlay}
-                      className="w-11 h-11 rounded-full bg-gradient-to-r from-purple-700 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-purple-900/25 hover:scale-105 active:scale-95 transition-all"
+                      className="w-11 h-11 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-card hover:scale-105 active:scale-95 transition-all"
                     >
                       {isPlaying ? <Pause size={18} /> : <Play size={18} className="ml-0.5" />}
                     </button>
 
-                    <div className="flex items-center gap-2 text-purple-900">
+                    <div className="flex items-center gap-2 text-text-1">
                       <button
                         onClick={() => {
                           if (audioElementRef.current) {
@@ -358,7 +358,7 @@ export default function AudioAnalysis() {
                             setIsMuted(newMuted);
                           }
                         }}
-                        className="hover:text-purple-700 transition-colors"
+                        className="hover:text-accent transition-colors"
                       >
                         {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
                       </button>
@@ -377,20 +377,20 @@ export default function AudioAnalysis() {
                             audioElementRef.current.muted = false;
                           }
                         }}
-                        className="w-20 h-1.5 rounded-full cursor-pointer appearance-none bg-purple-200 [accent-color:#6D28D9]"
+                        className="w-20 h-1.5 rounded-full cursor-pointer appearance-none bg-accent-dim [accent-color:#D9481E]"
                       />
                     </div>
                   </div>
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center p-6 text-center">
-                  <div className="w-16 h-16 rounded-3xl bg-white border border-purple-200 shadow-md flex items-center justify-center mb-3 text-purple-600 hover:scale-105 transition-transform">
+                  <div className="w-16 h-16 rounded-2xl bg-bg-elevated border border-border-mid shadow-md flex items-center justify-center mb-3 text-accent hover:border-border-glow hover:scale-105 transition-all">
                     <Mic size={30} />
                   </div>
-                  <p className="text-sm font-bold text-[#1E1238] mb-1">
+                  <p className="text-sm font-bold text-text-1 mb-1">
                     Upload Audio Evidence
                   </p>
-                  <p className="text-xs text-[#5B4E75] max-w-[240px] mb-4">
+                  <p className="text-xs text-text-2 max-w-[240px] mb-4">
                     Supports WAV, MP3, FLAC for spectral voice biometrics analysis
                   </p>
                   <button
@@ -423,7 +423,7 @@ export default function AudioAnalysis() {
           <div className="card space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity size={15} className="text-purple-700" />
+                <Activity size={15} className="text-accent" />
                 <span className="label-tag">Diagnostic Parameters</span>
               </div>
               <span className="text-[10px] font-mono font-bold text-cyan-700 bg-cyan-100 px-2 py-0.5 rounded-full">
@@ -431,14 +431,14 @@ export default function AudioAnalysis() {
               </span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white border border-purple-100 space-y-2 text-xs text-[#5B4E75] shadow-sm">
+            <div className="p-3.5 rounded-xl bg-bg-inset border border-border-dim space-y-2 text-xs text-text-2 shadow-sm">
               <div className="flex items-center justify-between">
                 <span>Analysis Engine:</span>
-                <span className="font-bold text-[#1E1238]">Voice Clone & TTS Inspector</span>
+                <span className="font-bold text-text-1">Voice Clone & TTS Inspector</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>FFT Resolution:</span>
-                <span className="font-mono font-bold text-purple-700">High-Density Mel Bands</span>
+                <span className="font-mono font-bold text-accent">High-Density Mel Bands</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>HiFi-GAN Filter:</span>
@@ -457,13 +457,13 @@ export default function AudioAnalysis() {
                     <X size={15} /> Cancel
                   </button>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-white border border-purple-200 space-y-2 shadow-sm">
+                <div className="p-3.5 rounded-xl bg-bg-inset border border-border-dim space-y-2 shadow-sm">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-purple-700 flex items-center gap-1.5 font-bold">
-                      <Sparkles size={13} className="animate-spin text-purple-600" />
+                    <span className="text-accent flex items-center gap-1.5 font-bold">
+                      <Sparkles size={13} className="animate-spin text-accent" />
                       {AUDIO_SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-purple-500 font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -472,7 +472,7 @@ export default function AudioAnalysis() {
               <button
                 onClick={handleAnalyze}
                 disabled={!file}
-                className="btn-primary w-full py-3.5 text-sm font-bold shadow-md shadow-purple-900/20"
+                className="btn-primary w-full py-3.5 text-sm font-bold shadow-md shadow-card"
               >
                 <Volume2 size={18} />
                 Run Acoustic Authenticity Scan
@@ -503,36 +503,36 @@ export default function AudioAnalysis() {
                     width={9}
                     speed={90}
                     playing={isAnalyzing}
-                    snakeColor="#6D28D9"
-                    appleColor="#EC4899"
+                    snakeColor="#D89A7B"
+                    appleColor="#F3EEE5"
                     className="gap-[3px]"
                     dotClassName="size-2 rounded-[2px]"
                   />
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-black text-[#1E1238]">
+                  <h3 className="text-lg font-black text-text-1">
                     {isAnalyzing ? 'Decoding Acoustic Signal…' : 'Acoustic Biometric Station Ready'}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#5B4E75] mt-1.5 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
                     Upload an audio recording to identify AI voice cloning (ElevenLabs, Bark, Tortoise), speech synthesis, and vocoder artifacts.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2 text-left">
-                  <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
-                    <div className="text-xs font-bold text-purple-700 mb-1 flex items-center gap-1">
+                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
+                    <div className="text-xs font-bold text-accent mb-1 flex items-center gap-1">
                       <AudioLines size={13} /> Vocoder Fingerprinting
                     </div>
-                    <p className="text-[11px] text-[#5B4E75]">
+                    <p className="text-[11px] text-text-2">
                       Detects synthetic neural vocoder phase glitches and anomalies.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
-                    <div className="text-xs font-bold text-cyan-600 mb-1 flex items-center gap-1">
+                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
+                    <div className="text-xs font-semibold text-text-1 mb-1 flex items-center gap-1.5">
                       <Activity size={13} /> Natural Biometrics
                     </div>
-                    <p className="text-[11px] text-[#5B4E75]">
+                    <p className="text-[11px] text-text-2">
                       Evaluates natural breathing pauses, vocal formant dynamics, and pitch continuity.
                     </p>
                   </div>
@@ -546,8 +546,8 @@ export default function AudioAnalysis() {
               <div
                 className={`card p-6 border relative overflow-hidden ${
                   results.risk_percent > 50
-                    ? 'border-rose-300 bg-gradient-to-br from-rose-50 via-white to-rose-50/40 shadow-lg shadow-rose-500/10'
-                    : 'border-emerald-300 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 shadow-lg shadow-emerald-500/10'
+                    ? 'border-risk-critical/45 bg-risk-critical-dim'
+                    : 'border-risk-clear/45 bg-risk-clear-dim'
                 }`}
               >
                 <div className="space-y-1">
@@ -564,7 +564,7 @@ export default function AudioAnalysis() {
                       {getRiskLevel(results.risk_percent || 0)}
                     </span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-[#1E1238] flex items-center gap-2.5">
+                  <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
                     {results.risk_percent > 50 ? (
                       <ShieldAlert className="text-rose-600 flex-shrink-0" size={30} />
                     ) : (
@@ -572,7 +572,7 @@ export default function AudioAnalysis() {
                     )}
                     {results.verdict || 'Acoustic Scan Complete'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#5B4E75] leading-relaxed max-w-xl">
+                  <p className="text-xs sm:text-sm text-text-2 leading-relaxed max-w-xl">
                     {results.explanation || 'Spectral analysis completed across frequency and phoneme distribution domains.'}
                   </p>
                 </div>
@@ -595,8 +595,8 @@ export default function AudioAnalysis() {
               {/* Dual Speedometer Dials */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="card p-5 flex flex-col items-center justify-between text-center">
-                  <div className="flex items-center justify-between w-full mb-3 pb-2 border-b border-purple-100">
-                    <span className="text-xs font-bold text-[#1E1238] uppercase tracking-wider">
+                  <div className="flex items-center justify-between w-full mb-3 pb-2 border-b border-border-dim">
+                    <span className="text-xs font-bold text-text-1 uppercase tracking-wider">
                       Synthetic Voice Risk
                     </span>
                     <span className="text-[10px] font-mono font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full">
@@ -612,14 +612,14 @@ export default function AudioAnalysis() {
                     showBadge={true}
                   />
 
-                  <p className="text-xs text-[#5B4E75] mt-3 font-medium text-center leading-relaxed">
+                  <p className="text-xs text-text-2 mt-3 font-medium text-center leading-relaxed">
                     Likelihood of AI voice synthesis (ElevenLabs / Bark / Tortoise)
                   </p>
                 </div>
 
                 <div className="card p-5 flex flex-col items-center justify-between text-center">
-                  <div className="flex items-center justify-between w-full mb-3 pb-2 border-b border-purple-100">
-                    <span className="text-xs font-bold text-[#1E1238] uppercase tracking-wider">
+                  <div className="flex items-center justify-between w-full mb-3 pb-2 border-b border-border-dim">
+                    <span className="text-xs font-bold text-text-1 uppercase tracking-wider">
                       Human Biometrics
                     </span>
                     <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
@@ -635,7 +635,7 @@ export default function AudioAnalysis() {
                     showBadge={true}
                   />
 
-                  <p className="text-xs text-[#5B4E75] mt-3 font-medium text-center leading-relaxed">
+                  <p className="text-xs text-text-2 mt-3 font-medium text-center leading-relaxed">
                     Natural vocal tract acoustic and breathing coherence
                   </p>
                 </div>
@@ -645,19 +645,19 @@ export default function AudioAnalysis() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="card p-4">
                   <span className="label-tag text-[10px] block mb-1">Detected Profile</span>
-                  <p className="text-sm font-bold text-[#1E1238]">
+                  <p className="text-sm font-bold text-text-1">
                     {results.manipulation_type || 'Natural Human Speech'}
                   </p>
                 </div>
                 <div className="card p-4">
                   <span className="label-tag text-[10px] block mb-1">Duration</span>
-                  <p className="text-sm font-bold font-mono text-purple-700">
+                  <p className="text-sm font-bold font-mono text-accent">
                     {results.duration_sec ? `${results.duration_sec.toFixed(1)}s` : `${formatTime(duration)}`}
                   </p>
                 </div>
                 <div className="card p-4">
                   <span className="label-tag text-[10px] block mb-1">Segments Inspected</span>
-                  <p className="text-sm font-bold font-mono text-[#1E1238]">
+                  <p className="text-sm font-bold font-mono text-text-1">
                     {results.segments_analyzed || Math.ceil(duration / 2) || 1}
                   </p>
                 </div>
@@ -667,10 +667,10 @@ export default function AudioAnalysis() {
               {results.explanation && (
                 <div className="card p-5 space-y-2">
                   <div className="flex items-center gap-2">
-                    <Activity size={14} className="text-purple-700" />
+                    <Activity size={14} className="text-accent" />
                     <span className="label-tag">Spectral Findings & Biomarkers</span>
                   </div>
-                  <p className="text-xs font-mono leading-relaxed text-[#5B4E75] p-3.5 rounded-xl bg-purple-50/70 border border-purple-100 whitespace-pre-wrap">
+                  <p className="text-xs font-mono leading-relaxed text-text-2 p-3.5 rounded-xl bg-bg-inset border border-border-dim whitespace-pre-wrap">
                     {results.explanation}
                   </p>
                 </div>

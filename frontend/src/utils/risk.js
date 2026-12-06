@@ -1,25 +1,14 @@
 /**
- * Shared risk-level utilities.
- *
- * Centralizes the color/label/background logic that was duplicated
- * across Dashboard, History, ScoreBar, RiskGauge, and VerdictCard.
+ * Shared forensic risk-level utilities (Dark Royal Obsidian & Champagne Gold palette).
  */
 
-/** Thresholds (percentage 0-100). */
 const HIGH_THRESHOLD = 70;
 const MEDIUM_THRESHOLD = 40;
 
-/**
- * Normalize a score that may be 0-1 or 0-100 into 0-100 percentage.
- *
- * Scores <= 1 are treated as fractional (0.0–1.0) and scaled to 0–100.
- * Scores > 1 are already in percentage form and clamped to 100.
- */
 export function normalizeScore(score) {
   if (score == null) return 0;
   const n = Number(score);
-  if (Number.isNaN(n)) return 0;
-  if (n < 0) return 0;
+  if (Number.isNaN(n) || n < 0) return 0;
   if (n <= 1) return n * 100;
   return Math.min(n, 100);
 }
@@ -31,42 +20,41 @@ export function getRiskColor(pct) {
 }
 
 export function getRiskColorRaw(pct) {
-  if (pct > HIGH_THRESHOLD) return '#FB7185';
-  if (pct > MEDIUM_THRESHOLD) return '#FACC15';
-  return '#22C55E';
+  if (pct > HIGH_THRESHOLD) return '#C95A6B';
+  if (pct > MEDIUM_THRESHOLD) return '#D19A4A';
+  return '#4F9A78';
 }
 
 export function getRiskBg(pct) {
-  if (pct > HIGH_THRESHOLD) return 'rgba(251,113,133,0.10)';
-  if (pct > MEDIUM_THRESHOLD) return 'rgba(250,204,21,0.10)';
-  return 'rgba(34,197,94,0.10)';
+  if (pct > HIGH_THRESHOLD) return 'rgba(97,43,58,0.34)';
+  if (pct > MEDIUM_THRESHOLD) return 'rgba(209,154,74,0.14)';
+  return 'rgba(79,154,120,0.14)';
+}
+
+export function getRiskBorder(pct) {
+  if (pct > HIGH_THRESHOLD) return 'rgba(201,90,107,0.38)';
+  if (pct > MEDIUM_THRESHOLD) return 'rgba(209,154,74,0.34)';
+  return 'rgba(79,154,120,0.34)';
 }
 
 export function getRiskLabel(pct) {
-  if (pct > HIGH_THRESHOLD) return 'Deepfake Detected';
-  if (pct > MEDIUM_THRESHOLD) return 'Suspicious';
-  return 'Authentic';
+  if (pct > HIGH_THRESHOLD) return 'Flagged for Review';
+  if (pct > MEDIUM_THRESHOLD) return 'Inconclusive';
+  return 'Low Risk';
 }
 
 export function getRiskLevel(pct) {
   if (pct > HIGH_THRESHOLD) return 'High Risk';
-  if (pct > MEDIUM_THRESHOLD) return 'Medium Risk';
+  if (pct > MEDIUM_THRESHOLD) return 'Inconclusive';
   return 'Low Risk';
 }
 
 export function getRiskGlow(pct) {
-  if (pct > HIGH_THRESHOLD) return 'rgba(251,113,133,0.4)';
-  if (pct > MEDIUM_THRESHOLD) return 'rgba(250,204,21,0.4)';
-  return 'rgba(34,197,94,0.4)';
+  if (pct > HIGH_THRESHOLD) return 'rgba(201,90,107,0.24)';
+  if (pct > MEDIUM_THRESHOLD) return 'rgba(209,154,74,0.24)';
+  return 'rgba(79,154,120,0.24)';
 }
 
-/**
- * Risk tier ('critical' | 'caution' | 'clear') for a verdict.
- *
- * Primary signal is the numeric risk score when available; keyword
- * matching on the verdict text is a fallback only. Order matters: critical
- * is checked first, then caution, then fallback to clear.
- */
 const CRITICAL_KEYWORDS = ['critical', 'fake', 'manipulat', 'deepfake', 'synthetic', 'forged', 'altered'];
 const CAUTION_KEYWORDS = ['medium', 'suspicious', 'caution', 'uncertain', 'inconclusive', 'partial'];
 const CLEAR_KEYWORDS = ['authentic', 'genuine', 'real', 'clear', 'low'];
@@ -83,6 +71,5 @@ export function classifyVerdict(verdict, riskScore) {
   if (CAUTION_KEYWORDS.some((kw) => lower.includes(kw))) return 'caution';
   if (CLEAR_KEYWORDS.some((kw) => lower.includes(kw))) return 'clear';
 
-  // Default to caution when unable to classify
   return 'caution';
 }

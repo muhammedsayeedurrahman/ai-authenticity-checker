@@ -6,21 +6,21 @@ import { classifyVerdict } from '../utils/risk';
 const TIERS = {
   critical: {
     Icon: ShieldAlert,
-    bgClass: 'bg-risk-criticalDim border-[rgba(225,29,72,0.18)]',
+    bgClass: 'bg-risk-criticalDim border-[rgba(225,29,72,0.24)]',
     accentClass: 'text-risk-critical',
     barColor: 'var(--risk-critical)',
     pulse: true,
   },
   caution: {
     Icon: AlertTriangle,
-    bgClass: 'bg-risk-cautionDim border-[rgba(245,158,11,0.18)]',
+    bgClass: 'bg-risk-cautionDim border-[rgba(217,119,6,0.26)]',
     accentClass: 'text-risk-caution',
     barColor: 'var(--risk-caution)',
     pulse: false,
   },
   clear: {
     Icon: CheckCircle,
-    bgClass: 'bg-risk-clearDim border-[rgba(16,185,129,0.18)]',
+    bgClass: 'bg-risk-clearDim border-[rgba(5,150,105,0.24)]',
     accentClass: 'text-risk-clear',
     barColor: 'var(--risk-clear)',
     pulse: false,

@@ -61,21 +61,21 @@ const SCAN_STEPS = [
 const VERDICT_STYLE = {
   'AI-GENERATED': {
     border: 'border-rose-300',
-    bg: 'bg-gradient-to-br from-rose-50 via-white to-rose-50/40',
+    bg: 'bg-risk-critical-dim',
     shadow: 'shadow-lg shadow-rose-500/10',
     Icon: ShieldAlert,
     iconColor: 'text-rose-600',
   },
   MANIPULATED: {
     border: 'border-amber-300',
-    bg: 'bg-gradient-to-br from-amber-50 via-white to-amber-50/40',
+    bg: 'bg-risk-caution-dim',
     shadow: 'shadow-lg shadow-amber-500/10',
     Icon: AlertTriangle,
     iconColor: 'text-amber-600',
   },
   AUTHENTIC: {
     border: 'border-emerald-300',
-    bg: 'bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40',
+    bg: 'bg-risk-clear-dim',
     shadow: 'shadow-lg shadow-emerald-500/10',
     Icon: ShieldCheck,
     iconColor: 'text-emerald-600',
@@ -96,7 +96,7 @@ function CheckBadge({ name, value, index }) {
           : 'bg-amber-50 border-amber-200 text-amber-800'
       }`}
     >
-      <span className="flex items-center gap-2 font-semibold text-[#1E1238]">
+      <span className="flex items-center gap-2 font-semibold text-text-1">
         {ok ? <Check size={13} className="text-emerald-600" /> : <AlertTriangle size={13} className="text-amber-600" />}
         {CHECK_LABELS[name] || name}
       </span>
@@ -180,11 +180,11 @@ export default function DocumentAnalysis() {
           <div className="card space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-purple-600 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse" />
                 <span className="label-tag">Document Viewport</span>
               </div>
               {fileMeta && (
-                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 font-semibold border border-purple-200">
+                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-accent-dim text-text-1 font-semibold border border-border-dim">
                   {fileMeta.size} • {fileMeta.type.replace('image/', '').toUpperCase()}
                 </span>
               )}
@@ -200,8 +200,8 @@ export default function DocumentAnalysis() {
               }}
               className={`relative w-full rounded-2xl flex flex-col items-center justify-center min-h-[280px] max-h-[400px] overflow-hidden border-2 border-dashed transition-all duration-300 ${
                 previewUrl
-                  ? 'border-purple-300 bg-white/60 shadow-inner'
-                  : 'border-purple-300/80 hover:border-purple-500 bg-purple-50/50 cursor-pointer hover:bg-purple-100/40'
+                  ? 'border-border-mid bg-bg-inset shadow-inner'
+                  : 'border-border-mid hover:border-accent bg-bg-inset cursor-pointer hover:bg-accent-dim'
               }`}
             >
               <input
@@ -219,8 +219,8 @@ export default function DocumentAnalysis() {
                 <div className="relative w-full h-[300px] flex items-center justify-center p-2">
                   {isAnalyzing && <div className="scan-beam" />}
                   <img src={previewUrl} alt="Document preview" className="w-full h-full object-contain rounded-xl shadow-sm" />
-                  <div className="absolute bottom-3 inset-x-3 bg-white/90 backdrop-blur-md p-2.5 rounded-xl flex items-center justify-between text-xs border border-purple-100 shadow-sm">
-                    <span className="font-semibold text-purple-950 truncate max-w-[200px]">
+                  <div className="absolute bottom-3 inset-x-3 bg-bg-card backdrop-blur-md p-2.5 rounded-xl flex items-center justify-between text-xs border border-border-dim shadow-sm">
+                    <span className="font-semibold text-text-1 truncate max-w-[200px]">
                       {fileMeta?.name || 'Document loaded'}
                     </span>
                     <button
@@ -234,11 +234,11 @@ export default function DocumentAnalysis() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center p-6 text-center">
-                  <div className="w-16 h-16 rounded-3xl bg-white border border-purple-200 shadow-md flex items-center justify-center mb-3 text-purple-600 hover:scale-105 transition-transform">
+                  <div className="w-16 h-16 rounded-2xl bg-bg-elevated border border-border-mid shadow-md flex items-center justify-center mb-3 text-accent hover:border-border-glow hover:scale-105 transition-all">
                     <FileSearch size={30} />
                   </div>
-                  <p className="text-sm font-bold text-[#1E1238] mb-1">Upload Document or ID</p>
-                  <p className="text-xs text-[#5B4E75] max-w-[240px] mb-4">
+                  <p className="text-sm font-bold text-text-1 mb-1">Upload Document or ID</p>
+                  <p className="text-xs text-text-2 max-w-[240px] mb-4">
                     Supports JPG, PNG, WEBP for forensic tamper & AI-generation screening
                   </p>
                   <button
@@ -269,7 +269,7 @@ export default function DocumentAnalysis() {
               </div>
             )}
 
-            <div className="p-3 rounded-2xl bg-purple-50/70 border border-purple-100 text-xs text-[#5B4E75] leading-relaxed">
+            <div className="p-3 rounded-2xl bg-bg-inset border border-border-dim text-xs text-text-2 leading-relaxed">
               Heuristic forensic checks (error-level analysis, noise consistency,
               copy-move detection, metadata, C2PA). AI-generation detection relies
               on EXIF/C2PA evidence only — a neural detector was tested but produced
@@ -282,14 +282,14 @@ export default function DocumentAnalysis() {
           <div className="card space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <IdCard size={15} className="text-purple-700" />
+                <IdCard size={15} className="text-accent" />
                 <span className="label-tag">ID Number Check (Optional)</span>
               </div>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs mb-1 block font-semibold text-[#5B4E75]">ID Type</label>
+                <label className="text-xs mb-1 block font-semibold text-text-2">ID Type</label>
                 <select
                   value={idType}
                   onChange={(e) => { setIdType(e.target.value); setIdNumber(''); }}
@@ -303,7 +303,7 @@ export default function DocumentAnalysis() {
 
               {idType && (
                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
-                  <label className="text-xs mb-1 block font-semibold text-[#5B4E75]">
+                  <label className="text-xs mb-1 block font-semibold text-text-2">
                     {ID_TYPES.find((t) => t.value === idType)?.label} Number
                   </label>
                   <input
@@ -313,7 +313,7 @@ export default function DocumentAnalysis() {
                     placeholder={ID_PLACEHOLDERS[idType]}
                     className="field-input text-sm font-mono"
                   />
-                  <p className="text-xs mt-1.5 text-[#8F81A8]">
+                  <p className="text-xs mt-1.5 text-text-3">
                     {idType === 'aadhaar'
                       ? 'Checked against the real Verhoeff checksum UIDAI uses — not a guess.'
                       : 'Checked against the standard format only — no public checksum exists for this ID type.'}
@@ -324,7 +324,7 @@ export default function DocumentAnalysis() {
 
             <div
               className={`p-3.5 rounded-2xl border transition-all ${
-                reverseSearch ? 'bg-cyan-50 border-cyan-300' : 'bg-white/60 border-purple-200/60'
+                reverseSearch ? 'bg-cyan-50 border-cyan-300' : 'bg-bg-inset border-border-dim'
               } ${!reverseSearchAvailable ? 'opacity-60' : ''}`}
             >
               <label className="flex items-start gap-3 cursor-pointer">
@@ -333,14 +333,14 @@ export default function DocumentAnalysis() {
                   checked={reverseSearch}
                   onChange={(e) => setReverseSearch(e.target.checked)}
                   disabled={!reverseSearchAvailable}
-                  className="mt-1 w-4 h-4 rounded border-purple-300 text-purple-700 focus:ring-purple-500 cursor-pointer"
+                  className="mt-1 w-4 h-4 rounded border-border-mid text-accent focus:ring-border-mid cursor-pointer"
                 />
                 <div className="flex-1 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-[#1E1238] mb-0.5">
-                    <Search size={13} className="text-cyan-600" />
+                  <div className="flex items-center gap-1.5 font-bold text-text-1 mb-0.5">
+                    <Search size={13} className="text-accent" />
                     Reverse Image Search
                   </div>
-                  <p className="text-[#5B4E75] leading-relaxed">
+                  <p className="text-text-2 leading-relaxed">
                     {reverseSearchAvailable
                       ? 'Cross-reference against the public web (Bing Visual Search). Sends the image to a third-party provider.'
                       : 'Requires Bing Visual Search API configuration.'}
@@ -360,13 +360,13 @@ export default function DocumentAnalysis() {
                     <X size={15} /> Cancel
                   </button>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-white border border-purple-200 space-y-2 shadow-sm">
+                <div className="p-3.5 rounded-xl bg-bg-inset border border-border-dim space-y-2 shadow-sm">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-purple-700 flex items-center gap-1.5 font-bold">
-                      <Sparkles size={13} className="animate-spin text-purple-600" />
+                    <span className="text-accent flex items-center gap-1.5 font-bold">
+                      <Sparkles size={13} className="animate-spin text-accent" />
                       {SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-purple-500 font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -375,7 +375,7 @@ export default function DocumentAnalysis() {
               <button
                 onClick={handleAnalyze}
                 disabled={!file}
-                className="btn-primary w-full py-3.5 text-sm font-bold shadow-md shadow-purple-900/20"
+                className="btn-primary w-full py-3.5 text-sm font-bold shadow-md shadow-card"
               >
                 <ShieldCheck size={18} />
                 Run Document Analysis
@@ -383,10 +383,10 @@ export default function DocumentAnalysis() {
             )}
 
             {results?.processing_time_ms != null && (
-              <div className="flex items-center justify-center gap-1.5 text-xs text-[#8F81A8]">
+              <div className="flex items-center justify-center gap-1.5 text-xs text-text-3">
                 <Clock size={12} />
                 Completed in{' '}
-                <span className="font-mono text-purple-900 font-bold">
+                <span className="font-mono text-text-1 font-bold">
                   {(results.processing_time_ms / 1000).toFixed(2)}s
                 </span>
               </div>
@@ -415,35 +415,35 @@ export default function DocumentAnalysis() {
                     width={9}
                     speed={90}
                     playing={isAnalyzing}
-                    snakeColor="#6D28D9"
-                    appleColor="#EC4899"
+                    snakeColor="#D89A7B"
+                    appleColor="#F3EEE5"
                     className="gap-[3px]"
                     dotClassName="size-2 rounded-[2px]"
                   />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-[#1E1238]">
+                  <h3 className="text-lg font-black text-text-1">
                     {isAnalyzing ? 'Scanning Document Forensics…' : 'Document Forensics Station Ready'}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#5B4E75] mt-1.5 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
                     Upload an ID, receipt, or certificate to check for AI generation, digital
                     tampering, and provenance credentials.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3 pt-2 text-left">
-                  <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
-                    <div className="text-xs font-bold text-purple-700 mb-1 flex items-center gap-1">
+                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
+                    <div className="text-xs font-bold text-accent mb-1 flex items-center gap-1">
                       <ScanLine size={13} /> ELA & Copy-Move
                     </div>
-                    <p className="text-[11px] text-[#5B4E75]">
+                    <p className="text-[11px] text-text-2">
                       Classical forensic detection of splices and recompression seams.
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-white border border-purple-100 shadow-sm">
-                    <div className="text-xs font-bold text-cyan-600 mb-1 flex items-center gap-1">
+                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
+                    <div className="text-xs font-semibold text-text-1 mb-1 flex items-center gap-1.5">
                       <Fingerprint size={13} /> ID Checksum
                     </div>
-                    <p className="text-[11px] text-[#5B4E75]">
+                    <p className="text-[11px] text-text-2">
                       Real Verhoeff checksum validation for Aadhaar numbers.
                     </p>
                   </div>
@@ -469,11 +469,11 @@ export default function DocumentAnalysis() {
                         {getRiskLevel(results.risk_percent)}
                       </span>
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-[#1E1238] flex items-center gap-2.5">
+                    <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
                       <VerdictIcon className={`${verdictStyle.iconColor} flex-shrink-0`} size={30} />
                       {results.verdict}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#5B4E75] leading-relaxed max-w-xl">
+                    <p className="text-xs sm:text-sm text-text-2 leading-relaxed max-w-xl">
                       {results.primary_finding || 'Combined classical-forensic and neural classification.'}
                     </p>
                   </div>
@@ -496,33 +496,33 @@ export default function DocumentAnalysis() {
                 </div>
 
                 <div className="card p-4 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 text-[#8F81A8] mb-2">
-                    <Fingerprint size={14} className="text-purple-700" />
+                  <div className="flex items-center gap-2 text-text-3 mb-2">
+                    <Fingerprint size={14} className="text-accent" />
                     <span className="label-tag text-[10px]">Confidence</span>
                   </div>
                   <div>
-                    <div className="text-2xl font-black font-display text-[#1E1238]">
+                    <div className="text-2xl font-black font-display text-text-1">
                       {results.confidence || 'MEDIUM'}
                     </div>
-                    <p className="text-xs text-[#5B4E75] mt-1">
+                    <p className="text-xs text-text-2 mt-1">
                       Combined classical-forensic and neural signal strength.
                     </p>
                   </div>
                 </div>
 
                 <div className="card p-4 flex flex-col justify-between">
-                  <div className="flex items-center gap-2 text-[#8F81A8] mb-2">
-                    <ScanLine size={14} className="text-cyan-600" />
+                  <div className="flex items-center gap-2 text-text-3 mb-2">
+                    <ScanLine size={14} className="text-accent" />
                     <span className="label-tag text-[10px]">Signals</span>
                   </div>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#8F81A8]">AI-generated</span>
-                      <span className="font-mono text-[#1E1238] font-bold">{((results.ai_generated_score || 0) * 100).toFixed(0)}%</span>
+                      <span className="text-text-3">AI-generated</span>
+                      <span className="font-mono text-text-1 font-bold">{((results.ai_generated_score || 0) * 100).toFixed(0)}%</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#8F81A8]">Manipulated</span>
-                      <span className="font-mono text-[#1E1238] font-bold">{((results.manipulation_score || 0) * 100).toFixed(0)}%</span>
+                      <span className="text-text-3">Manipulated</span>
+                      <span className="font-mono text-text-1 font-bold">{((results.manipulation_score || 0) * 100).toFixed(0)}%</span>
                     </div>
                   </div>
                 </div>
@@ -532,7 +532,7 @@ export default function DocumentAnalysis() {
               {checkEntries.length > 0 && (
                 <div className="card p-5 space-y-3">
                   <div className="flex items-center gap-2">
-                    <ScanLine size={14} className="text-purple-700" />
+                    <ScanLine size={14} className="text-accent" />
                     <span className="label-tag">Visual Analysis</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -554,11 +554,11 @@ export default function DocumentAnalysis() {
                     {results.id_validation.valid
                       ? <Check size={14} className="text-emerald-600" />
                       : <AlertTriangle size={14} className="text-amber-600" />}
-                    <span className="font-bold text-[#1E1238]">
+                    <span className="font-bold text-text-1">
                       {results.id_validation.id_label} Number: {results.id_validation.valid ? 'Valid' : 'Invalid'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5B4E75] leading-relaxed pl-6">{results.id_validation.reason}</p>
+                  <p className="text-xs text-text-2 leading-relaxed pl-6">{results.id_validation.reason}</p>
                 </div>
               )}
 
@@ -572,7 +572,7 @@ export default function DocumentAnalysis() {
                       ? 'bg-amber-50/70 border-amber-200'
                       : results.c2pa.valid
                       ? 'bg-emerald-50/70 border-emerald-200'
-                      : 'bg-purple-50/60 border-purple-100'
+                      : 'bg-bg-inset border-border-dim'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1">
@@ -581,7 +581,7 @@ export default function DocumentAnalysis() {
                     ) : (
                       <Check size={14} className="text-emerald-600" />
                     )}
-                    <span className="font-bold text-[#1E1238]">
+                    <span className="font-bold text-text-1">
                       C2PA Content Credentials:{' '}
                       {results.c2pa.ai_generated_signal
                         ? 'AI generation declared'
@@ -592,7 +592,7 @@ export default function DocumentAnalysis() {
                         : 'Present, unverified'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5B4E75] leading-relaxed pl-6">
+                  <p className="text-xs text-text-2 leading-relaxed pl-6">
                     {results.c2pa.ai_generated_signal
                       ? 'The embedded manifest itself declares this content was produced by a generative AI tool (digitalSourceType: trainedAlgorithmicMedia).'
                       : results.c2pa.validation_state === 'Invalid'
@@ -609,13 +609,13 @@ export default function DocumentAnalysis() {
               {results.evidence?.ela_map && (
                 <div className="card p-5 space-y-3">
                   <div className="flex items-center gap-2">
-                    <ScanLine size={14} className="text-purple-700" />
+                    <ScanLine size={14} className="text-accent" />
                     <span className="label-tag">Error Level Analysis (Evidence)</span>
                   </div>
                   <img
                     src={results.evidence.ela_map}
                     alt="Error level analysis heatmap"
-                    className="w-full rounded-2xl border border-purple-100 shadow-sm"
+                    className="w-full rounded-2xl border border-border-dim shadow-sm"
                   />
                 </div>
               )}
@@ -625,7 +625,7 @@ export default function DocumentAnalysis() {
                 <div className="card p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Search size={14} className="text-cyan-600" />
+                      <Search size={14} className="text-accent" />
                       <span className="label-tag">Reverse Image Search</span>
                     </div>
                     <span className="text-xs font-mono font-bold text-cyan-700 bg-cyan-100 px-2.5 py-0.5 rounded-full">
@@ -635,7 +635,7 @@ export default function DocumentAnalysis() {
                   {results.reverse_search.error ? (
                     <p className="text-xs text-rose-600">Lookup failed: {results.reverse_search.error}</p>
                   ) : results.reverse_search.match_count === 0 ? (
-                    <div className="p-3 rounded-2xl bg-purple-50/60 border border-purple-100 text-xs text-[#5B4E75]">
+                    <div className="p-3 rounded-2xl bg-bg-inset border border-border-dim text-xs text-text-2">
                       No matching pages found on the public web.
                     </div>
                   ) : (
@@ -646,12 +646,12 @@ export default function DocumentAnalysis() {
                           href={m.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center justify-between p-2.5 rounded-xl bg-white hover:bg-purple-50 border border-purple-100 text-xs transition-all group"
+                          className="flex items-center justify-between p-2.5 rounded-xl bg-bg-inset hover:bg-bg-elevated border border-border-dim hover:border-border-mid text-xs transition-all group"
                         >
-                          <span className="truncate font-semibold text-[#1E1238] max-w-[85%] group-hover:text-purple-700">
+                          <span className="truncate font-semibold text-text-1 max-w-[85%] group-hover:text-accent">
                             {m.title || m.host}
                           </span>
-                          <ExternalLink size={12} className="text-purple-400 group-hover:text-purple-700 flex-shrink-0" />
+                          <ExternalLink size={12} className="text-text-3 group-hover:text-accent flex-shrink-0" />
                         </a>
                       ))}
                     </div>
@@ -663,10 +663,10 @@ export default function DocumentAnalysis() {
               {results.exif?.findings?.length > 0 && (
                 <div className="card p-5 space-y-2">
                   <div className="flex items-center gap-2">
-                    <Fingerprint size={14} className="text-purple-700" />
+                    <Fingerprint size={14} className="text-accent" />
                     <span className="label-tag">Metadata Findings</span>
                   </div>
-                  <ul className="text-sm text-[#5B4E75] space-y-1.5 list-disc list-inside pl-1">
+                  <ul className="text-sm text-text-2 space-y-1.5 list-disc list-inside pl-1">
                     {results.exif.findings.map((f, i) => (
                       <li key={i}>{f}</li>
                     ))}

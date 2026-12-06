@@ -1,36 +1,77 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Image, Film, Mic, FileSearch, Layers, LayoutDashboard, Clock, Activity, ShieldAlert, ShieldCheck, LogOut } from 'lucide-react';
+import {
+  Image,
+  Film,
+  Mic,
+  FileSearch,
+  Layers,
+  LayoutDashboard,
+  Clock,
+  Activity,
+  ShieldAlert,
+  ShieldCheck,
+  Scale,
+  LogOut,
+} from 'lucide-react';
 import useForensicStore from '../store/useForensicStore';
 import useAuthStore from '../store/useAuthStore';
 import { isAuthEnabled } from '../services/supabase';
-import logo from '../assets/logo.jpeg';
+import ProofyxMonogram from './ProofyxMonogram';
 
-const NAV_LINKS = [
-  { to: '/dashboard',  icon: LayoutDashboard, label: 'Dashboard', exact: true },
-  { to: '/image',      icon: Image,           label: 'Image' },
-  { to: '/video',      icon: Film,            label: 'Video' },
-  { to: '/audio',      icon: Mic,             label: 'Audio' },
-  { to: '/document',   icon: FileSearch,      label: 'Document' },
-  { to: '/multimodal', icon: Layers,          label: 'Multimodal' },
-  { to: '/history',    icon: Clock,           label: 'History' },
-  { to: '/complaint',  icon: ShieldAlert,     label: 'Cyber Complaint' },
-  { to: '/compliance', icon: ShieldCheck,     label: 'Compliance' },
+const NAV_GROUPS = [
+  {
+    id: 'workspace',
+    label: 'Workspace',
+    items: [
+      { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', exact: true },
+    ],
+  },
+  {
+    id: 'analysis',
+    label: 'Forensic Analysis',
+    items: [
+      { to: '/image',      icon: Image,      label: 'Image' },
+      { to: '/video',      icon: Film,       label: 'Video' },
+      { to: '/audio',      icon: Mic,        label: 'Audio' },
+      { to: '/document',   icon: FileSearch, label: 'Document' },
+      { to: '/multimodal', icon: Layers,     label: 'Multimodal' },
+    ],
+  },
+  {
+    id: 'investigations',
+    label: 'Investigations',
+    items: [
+      { to: '/history',   icon: Clock,       label: 'History' },
+      { to: '/complaint', icon: ShieldAlert, label: 'Cyber Complaint' },
+    ],
+  },
+  {
+    id: 'legal',
+    label: 'Legal Intelligence',
+    items: [
+      { to: '/legal', icon: Scale, label: 'Legal Intelligence' },
+    ],
+  },
+  {
+    id: 'operations',
+    label: 'Operations',
+    items: [
+      { to: '/compliance', icon: ShieldCheck, label: 'Compliance' },
+      { to: '/system',     icon: Activity,    label: 'System Status' },
+    ],
+  },
 ];
 
-// Desktop rests as an icon-only rail and expands to full width on
-// hover/focus — mirrors the reference hover-expand pattern, built with
-// what's already in this project (framer-motion) rather than the
-// Next.js/shadcn component it was demonstrated in.
 const COLLAPSED_WIDTH = 72;
-const EXPANDED_WIDTH = 228;
+const EXPANDED_WIDTH = 232;
 
 function SidebarLabel({ showLabel, children }) {
   return (
     <motion.span
       animate={{ opacity: showLabel ? 1 : 0, width: showLabel ? 'auto' : 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: 0.16 }}
       className="whitespace-nowrap overflow-hidden"
     >
       {children}
@@ -45,22 +86,24 @@ function SidebarLink({ to, exact, icon: Icon, label, onClick, showLabel }) {
       end={exact}
       title={label}
       className={({ isActive }) =>
-        `nav-item w-full group ${isActive ? 'active' : ''} ${showLabel ? '' : 'justify-center gap-0 px-0'}`
+        `nav-item w-full group ${isActive ? 'active' : ''} ${
+          showLabel ? 'px-3' : 'justify-center gap-0 px-0 w-10 h-10 mx-auto'
+        }`
       }
       onClick={onClick}
     >
       {({ isActive }) => (
         <>
-          {isActive && (
+          {isActive && showLabel && (
             <motion.span
               layoutId="sidebar-active"
-              className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-accent shadow-[0_0_8px_rgba(109,40,217,0.6)]"
-              transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+              className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-accent"
+              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
             />
           )}
           <Icon
-            size={17}
-            className="flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-translate-y-0.5"
+            size={16}
+            className="flex-shrink-0 transition-colors"
           />
           <SidebarLabel showLabel={showLabel}>{label}</SidebarLabel>
         </>
@@ -70,14 +113,11 @@ function SidebarLink({ to, exact, icon: Icon, label, onClick, showLabel }) {
 }
 
 export default function Sidebar({ open = true, onClose = () => {} }) {
-  const { systemStatus } = useForensicStore();
+  const { systemStatus, isStatusLoading } = useForensicStore();
   const { user, signOut } = useAuthStore();
-  const loadedCount = systemStatus?.loaded_models?.length || 0;
+  const hasStatus = Array.isArray(systemStatus?.loaded_models);
+  const loadedCount = hasStatus ? systemStatus.loaded_models.length : null;
 
-  // Desktop always shows the sidebar regardless of `open` — track the
-  // breakpoint in JS so the spring transform below doesn't fight the
-  // md-and-up "always visible" behavior via CSS specificity.
-  // matchMedia is guarded — jsdom (tests) doesn't implement it.
   const hasMatchMedia = typeof window !== 'undefined' && typeof window.matchMedia === 'function';
   const [isDesktop, setIsDesktop] = useState(
     () => hasMatchMedia && window.matchMedia('(min-width: 768px)').matches,
@@ -91,8 +131,6 @@ export default function Sidebar({ open = true, onClose = () => {} }) {
     return () => mql.removeEventListener('change', handler);
   }, [hasMatchMedia]);
 
-  // Hover/focus-driven expand — desktop only. Mobile has no hover surface
-  // and always shows the full drawer while open.
   const [isExpanded, setIsExpanded] = useState(false);
   const handleBlurCapture = (e) => {
     if (!e.currentTarget.contains(e.relatedTarget)) setIsExpanded(false);
@@ -102,74 +140,90 @@ export default function Sidebar({ open = true, onClose = () => {} }) {
   const showLabel = !isDesktop || isExpanded;
   const width = !isDesktop ? EXPANDED_WIDTH : (isExpanded ? EXPANDED_WIDTH : COLLAPSED_WIDTH);
 
+  const statusText = isStatusLoading
+    ? 'Checking pipeline…'
+    : loadedCount === null
+      ? 'Status unknown'
+      : loadedCount > 0
+        ? `${loadedCount} model${loadedCount !== 1 ? 's' : ''} active`
+        : 'Pipeline unavailable';
+
+  const statusDotClass = isStatusLoading
+    ? 'bg-risk-caution'
+    : loadedCount && loadedCount > 0
+      ? 'bg-risk-clear'
+      : 'bg-risk-critical';
+
   return (
     <>
-      {/* Mobile backdrop */}
       <AnimatePresence>
         {open && !isDesktop && (
           <motion.div
-            className="md:hidden fixed inset-0 z-[45] bg-black/50"
+            className="md:hidden fixed inset-0 z-[45] bg-slate-950/50 backdrop-blur-xs"
             onClick={onClose}
             aria-hidden="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
           />
         )}
       </AnimatePresence>
 
       <motion.aside
-        className="flex flex-col h-screen fixed left-0 top-0 z-50 bg-white/90 backdrop-blur-xl border-r border-purple-200/60 shadow-xl shadow-purple-900/5 overflow-hidden"
+        className="flex flex-col h-screen fixed left-0 top-0 z-50 bg-bg-card border-r border-border-dim overflow-hidden"
         animate={{ x: visible ? 0 : '-100%', width }}
-        transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 36 }}
         onMouseEnter={() => isDesktop && setIsExpanded(true)}
         onMouseLeave={() => isDesktop && setIsExpanded(false)}
         onFocusCapture={() => isDesktop && setIsExpanded(true)}
         onBlurCapture={handleBlurCapture}
       >
-        {/* Brand — links back to the marketing landing page. justify-center
-            (collapsed) instead of gap-2.5 (expanded): a gap persists even
-            when the label's width animates to 0, which off-centers the
-            logo in the collapsed rail if left in place unconditionally. */}
+        {/* Brand */}
         <Link
           to="/"
-          className={`pt-5 pb-4 flex items-center group ${showLabel ? 'px-4 gap-2.5' : 'justify-center px-0'}`}
+          className={`h-14 flex items-center border-b border-border-dim flex-shrink-0 ${
+            showLabel ? 'px-4 gap-2.5' : 'justify-center px-0'
+          }`}
           title="ProofyX Home"
         >
-          <img
-            src={logo}
-            alt="ProofyX"
-            className="w-7 h-7 rounded-lg flex-shrink-0 object-cover ring-2 ring-purple-300/60 transition-transform duration-150 group-hover:scale-105"
-          />
+          <ProofyxMonogram size={28} className="flex-shrink-0" />
           <SidebarLabel showLabel={showLabel}>
-            <span className="text-sm font-bold tracking-[0.08em] uppercase gradient-text font-display">
-              PROOFYX
-            </span>
+            <div className="flex flex-col leading-none">
+              <span className="text-[13px] font-mono font-semibold tracking-[0.12em] uppercase text-text-1">
+                PROOFYX
+              </span>
+              <span className="text-[9.5px] font-mono text-accent mt-0.5 tracking-wider">
+                FORENSIC LAB
+              </span>
+            </div>
           </SidebarLabel>
         </Link>
 
-        <div className="mx-4 mb-3 divider" />
-
-        {/* Main nav */}
-        <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto no-scrollbar" aria-label="Main navigation">
-          {NAV_LINKS.map((link) => (
-            <SidebarLink key={link.to} {...link} onClick={onClose} showLabel={showLabel} />
+        {/* Grouped Navigation */}
+        <nav className="flex-1 px-2.5 py-3 space-y-3 overflow-y-auto no-scrollbar" aria-label="Main navigation">
+          {NAV_GROUPS.map((group, idx) => (
+            <div key={group.id} className="space-y-0.5">
+              {showLabel ? (
+                <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-text-3 select-none">
+                  {group.label}
+                </p>
+              ) : (
+                idx > 0 && <div className="mx-3 my-2 h-px bg-border-dim" />
+              )}
+              {group.items.map((link) => (
+                <SidebarLink key={link.to} {...link} onClick={onClose} showLabel={showLabel} />
+              ))}
+            </div>
           ))}
         </nav>
 
-        {/* Bottom section */}
-        <div className="px-3 pb-4 mt-2 space-y-1">
-          <div className="mx-1 mb-2 divider" />
-
-          {/* System Status */}
-          <SidebarLink to="/system" icon={Activity} label="System Status" onClick={onClose} showLabel={showLabel} />
-
-          {/* Auth user */}
+        {/* Bottom Status & User */}
+        <div className="px-2.5 py-3 space-y-1.5 border-t border-border-dim bg-bg-inset/50">
           {isAuthEnabled() && user && (
-            <div className="flex items-center justify-between px-3 py-2 mt-1">
+            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-bg-card border border-border-dim">
               <SidebarLabel showLabel={showLabel}>
-                <p className="text-[13px] font-medium truncate min-w-0 text-text-2">
+                <p className="text-[12px] font-medium truncate min-w-0 text-text-2">
                   {user.email}
                 </p>
               </SidebarLabel>
@@ -177,26 +231,28 @@ export default function Sidebar({ open = true, onClose = () => {} }) {
                 onClick={signOut}
                 title="Sign out"
                 aria-label="Sign out"
-                className="p-1 rounded transition-colors ml-2 flex-shrink-0 hover:bg-purple-100 text-text-3"
+                className="p-1 rounded transition-colors ml-1.5 flex-shrink-0 hover:bg-bg-inset text-text-3 hover:text-text-1"
               >
                 <LogOut size={13} />
               </button>
             </div>
           )}
 
-          {/* System status indicator */}
-          <div className="flex items-center gap-2 px-3 py-2">
-            <span className="relative flex-shrink-0">
-              <span
-                className={`block w-1.5 h-1.5 rounded-full ${loadedCount > 0 ? 'bg-risk-clear animate-pulse' : 'bg-risk-critical'}`}
-              />
-            </span>
+          <Link
+            to="/system"
+            onClick={onClose}
+            className={`flex items-center rounded-md py-1.5 transition-colors hover:bg-bg-inset ${
+              showLabel ? 'gap-2.5 px-2.5' : 'justify-center px-0'
+            }`}
+            title={statusText}
+          >
+            <span className={`w-2 h-2 rounded-full flex-shrink-0 ${statusDotClass}`} />
             <SidebarLabel showLabel={showLabel}>
-              <span className="text-[13px] text-text-3">
-                {loadedCount} model{loadedCount !== 1 ? 's' : ''} loaded
+              <span className="text-[11.5px] font-mono text-text-2">
+                {statusText}
               </span>
             </SidebarLabel>
-          </div>
+          </Link>
         </div>
       </motion.aside>
     </>

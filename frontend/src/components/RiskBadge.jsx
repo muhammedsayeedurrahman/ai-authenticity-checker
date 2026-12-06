@@ -1,18 +1,23 @@
 import React from 'react';
-import { getRiskColorRaw, getRiskBg, normalizeScore } from '../utils/risk';
+import { getRiskColorRaw, getRiskBg, getRiskBorder, normalizeScore } from '../utils/risk';
 
 /**
- * Compact risk-percentage badge used in list/table rows.
- * Shared between History and Dashboard so "risk in a row" has one visual definition.
+ * Compact risk-percentage pill used in list/table rows.
  */
 export default function RiskBadge({ score }) {
   const pct = normalizeScore(score);
   const color = getRiskColorRaw(pct);
   const bg = getRiskBg(pct);
+  const border = getRiskBorder(pct);
+
   return (
     <span
-      className="label-tag font-mono"
-      style={{ color, background: bg }}
+      className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full font-mono text-[11.5px] font-bold tabular-nums"
+      style={{
+        color,
+        backgroundColor: bg,
+        border: `1px solid ${border}`,
+      }}
     >
       {pct.toFixed(1)}%
     </span>

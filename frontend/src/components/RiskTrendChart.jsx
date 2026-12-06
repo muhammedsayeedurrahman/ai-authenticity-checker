@@ -6,63 +6,83 @@ import { TrendingUp } from 'lucide-react';
 import { normalizeScore, getRiskColorRaw } from '../utils/risk';
 import { formatShortDateTime } from '../utils/format';
 
-const AXIS_TICK = { fill: '#6B7585', fontSize: 11 };
+const AXIS_TICK = { fill: 'var(--text-3)', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' };
 
 function ChartTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
-  const { risk, time } = payload[0].payload;
+  const { risk, time, file } = payload[0].payload;
+  const color = getRiskColorRaw(risk);
+
   return (
-    <div className="inset-panel px-3 py-2 text-xs">
-      <p className="text-text-3 mb-0.5">{time}</p>
-      <p className="font-mono font-bold" style={{ color: getRiskColorRaw(risk) }}>
-        {risk.toFixed(1)}% risk
+    <div className="bg-bg-card px-3 py-2 rounded-md border border-border-mid shadow-card-hover text-xs">
+      <p className="text-[11px] text-text-3 font-mono mb-0.5">{time}</p>
+      {file && <p className="text-xs font-medium text-text-1 truncate max-w-[180px] mb-1">{file}</p>}
+      <p className="font-mono font-semibold flex items-center gap-1.5" style={{ color }}>
+        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+        {risk.toFixed(1)}% risk score
       </p>
     </div>
   );
 }
 
 export default function RiskTrendChart({ history = [] }) {
-  // History arrives newest-first from the API — reverse for a
-  // left-to-right chronological trend line.
   const data = [...history]
     .reverse()
     .map((item) => ({
-      time: formatShortDateTime(item.timestamp),
+      time: formatShortDateTime(item.created_at || item.timestamp),
+      file: item.file_name || item.media_type,
       risk: normalizeScore(item.risk_score),
     }));
 
+  const latestRisk = data.length > 0 ? data[data.length - 1].risk : null;
+
   return (
-    <div className="card h-full">
-      <div className="flex items-center gap-2 mb-3">
-        <TrendingUp size={13} className="text-accent" />
-        <span className="label-tag">Risk Trend</span>
+    <div className="card h-full flex flex-col">
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-2">
+          <TrendingUp size={15} className="text-accent" />
+          <div>
+            <span className="label-tag block leading-none">Risk Score Trend</span>
+            <span className="text-[11px] text-text-3">Chronological sample (n={data.length})</span>
+          </div>
+        </div>
+        {latestRisk !== null && (
+          <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-bg-inset text-text-2 border border-border-dim">
+            Latest: {latestRisk.toFixed(1)}%
+          </span>
+        )}
       </div>
 
       {data.length < 2 ? (
-        <div className="h-[200px] flex items-center justify-center text-center text-text-3 text-sm">
-          Not enough data yet for a trend
+        <div className="h-[190px] flex flex-col items-center justify-center text-center text-text-3 text-xs bg-bg-inset rounded-lg border border-dashed border-border-mid">
+          <p className="font-medium text-text-2">Insufficient records for trend</p>
+          <p className="mt-0.5">Complete at least 2 analyses to chart score progression.</p>
         </div>
       ) : (
-        <div className="h-[200px]">
+        <div className="h-[195px]">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+            <AreaChart data={data} margin={{ top: 6, right: 8, left: -14, bottom: 0 }}>
               <defs>
                 <linearGradient id="riskTrendFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3B82F6" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#3B82F6" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#C6A66A" stopOpacity={0.22} />
+                  <stop offset="100%" stopColor="#C6A66A" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-              <XAxis dataKey="time" tick={AXIS_TICK} axisLine={false} tickLine={false} minTickGap={24} />
-              <YAxis domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} width={32} />
-              <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'rgba(59,130,246,0.25)' }} />
+              <CartesianGrid stroke="var(--border-dim)" strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="time" tick={AXIS_TICK} axisLine={false} tickLine={false} minTickGap={28} />
+              <YAxis domain={[0, 100]} tick={AXIS_TICK} axisLine={false} tickLine={false} width={34} />
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ stroke: 'var(--border-glow)', strokeWidth: 1, strokeDasharray: '3 3' }}
+              />
               <Area
                 type="monotone"
                 dataKey="risk"
-                stroke="#3B82F6"
+                stroke="#C6A66A"
                 strokeWidth={2}
                 fill="url(#riskTrendFill)"
-                animationDuration={800}
+                activeDot={{ r: 4, fill: '#C6A66A', stroke: 'var(--bg-card)', strokeWidth: 2 }}
+                animationDuration={700}
                 animationEasing="ease-out"
               />
             </AreaChart>

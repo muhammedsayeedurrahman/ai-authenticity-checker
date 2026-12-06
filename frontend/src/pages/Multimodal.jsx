@@ -25,14 +25,14 @@ const FUSION_STEPS = [
 const VERDICT_STYLE = {
   'AI-GENERATED': {
     border: 'border-rose-300',
-    bg: 'bg-gradient-to-br from-rose-50 via-white to-rose-50/40',
+    bg: 'bg-risk-critical-dim',
     shadow: 'shadow-lg shadow-rose-500/10',
     Icon: ShieldAlert,
     iconColor: 'text-rose-600',
   },
   AUTHENTIC: {
     border: 'border-emerald-300',
-    bg: 'bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40',
+    bg: 'bg-risk-clear-dim',
     shadow: 'shadow-lg shadow-emerald-500/10',
     Icon: ShieldCheck,
     iconColor: 'text-emerald-600',
@@ -84,7 +84,7 @@ export default function Multimodal() {
       {/* Upload Grid */}
       <div className="card space-y-4">
         <div className="flex items-center gap-2">
-          <Waves size={15} className="text-purple-700" />
+          <Waves size={15} className="text-accent" />
           <span className="label-tag">Modality Inputs</span>
         </div>
 
@@ -107,23 +107,23 @@ export default function Multimodal() {
                 <X size={15} /> Cancel
               </button>
             </div>
-            <div className="p-3.5 rounded-2xl bg-white border border-purple-200 space-y-2.5 shadow-sm">
+            <div className="p-3.5 rounded-xl bg-bg-inset border border-border-dim space-y-2.5 shadow-sm">
               <div className="flex items-center justify-center py-1">
                 <SnakeLoader
                   width={7}
                   speed={70}
-                  snakeColor="#6D28D9"
-                  appleColor="#EC4899"
+                  snakeColor="#D89A7B"
+                  appleColor="#F3EEE5"
                   className="gap-px"
                   dotClassName="size-[5px] rounded-[1px]"
                 />
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-purple-700 flex items-center gap-1.5 font-bold">
-                  <Sparkles size={13} className="animate-spin text-purple-600" />
+                <span className="text-accent flex items-center gap-1.5 font-bold">
+                  <Sparkles size={13} className="animate-spin text-accent" />
                   {FUSION_STEPS[scanStepIndex]}
                 </span>
-                <span className="text-[10px] font-mono text-purple-500 font-bold">STEP {scanStepIndex + 1}/4</span>
+                <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
               </div>
               <div className="progress-indeterminate-track" />
             </div>
@@ -132,7 +132,7 @@ export default function Multimodal() {
           <button
             onClick={handleAnalyze}
             disabled={!hasInput}
-            className="btn-primary w-full py-3.5 text-sm font-bold shadow-md shadow-purple-900/20"
+            className="btn-primary w-full py-3.5 text-sm font-bold shadow-md shadow-card"
           >
             <Zap size={18} />
             Run Multimodal Analysis
@@ -140,10 +140,10 @@ export default function Multimodal() {
         )}
 
         {results?.processing_time_ms != null && (
-          <div className="flex items-center justify-center gap-1.5 text-xs text-[#8F81A8]">
+          <div className="flex items-center justify-center gap-1.5 text-xs text-text-3">
             <Clock size={12} />
             Completed in{' '}
-            <span className="font-mono text-purple-900 font-bold">
+            <span className="font-mono text-text-1 font-bold">
               {(results.processing_time_ms / 1000).toFixed(2)}s
             </span>
           </div>
@@ -184,11 +184,11 @@ export default function Multimodal() {
                     {getRiskLevel(results.risk_percent)}
                   </span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-[#1E1238] flex items-center gap-2.5">
+                <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
                   <VerdictIcon className={`${verdictStyle.iconColor} flex-shrink-0`} size={30} />
                   {results.verdict}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#5B4E75] leading-relaxed max-w-xl">
+                <p className="text-xs sm:text-sm text-text-2 leading-relaxed max-w-xl">
                   {results.explanation || 'Weighted cross-modal fusion across submitted media.'}
                 </p>
               </div>
@@ -204,7 +204,7 @@ export default function Multimodal() {
             </div>
 
             {results.clean_modalities?.length > 0 && results.flagged_modalities?.length > 0 && (
-              <div className="mt-4 p-3 rounded-2xl bg-white/70 border border-purple-100 text-xs leading-relaxed">
+              <div className="mt-4 p-3 rounded-2xl bg-bg-card border border-border-dim text-xs leading-relaxed">
                 <p>
                   <span className="text-rose-600 font-bold">
                     Flagged: {results.flagged_modalities.join(', ')}
@@ -214,7 +214,7 @@ export default function Multimodal() {
                     Authentic: {results.clean_modalities.join(', ')}
                   </span>
                 </p>
-                <p className="mt-1 text-[#8F81A8]">
+                <p className="mt-1 text-text-3">
                   The verdict above reflects the combined submission — not every uploaded
                   file is necessarily AI-generated.
                 </p>
@@ -236,7 +236,7 @@ export default function Multimodal() {
 
             <div className="card p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <Layers size={14} className="text-purple-700" />
+                <Layers size={14} className="text-accent" />
                 <span className="label-tag">Modality Contributions</span>
               </div>
 
@@ -251,13 +251,13 @@ export default function Multimodal() {
               </div>
 
               {results.fusion_weights && (
-                <div className="pt-3 border-t border-purple-100">
+                <div className="pt-3 border-t border-border-dim">
                   <p className="label-tag mb-2 text-[10px]">Fusion Weights</p>
                   <div className="flex flex-wrap gap-2">
                     {Object.entries(results.fusion_weights).map(([mod, w]) => (
                       <span
                         key={mod}
-                        className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200"
+                        className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-accent-dim text-accent border border-border-dim"
                       >
                         {mod}: {(w * 100).toFixed(0)}%
                       </span>
@@ -279,15 +279,15 @@ export default function Multimodal() {
                 width={9}
                 speed={90}
                 playing={isAnalyzing}
-                snakeColor="#6D28D9"
-                appleColor="#EC4899"
+                snakeColor="#D89A7B"
+                appleColor="#F3EEE5"
                 className="gap-[3px]"
                 dotClassName="size-2 rounded-[2px]"
               />
             </div>
             <div>
-              <h3 className="text-lg font-black text-[#1E1238]">Fusion Station Ready</h3>
-              <p className="text-xs sm:text-sm text-[#5B4E75] mt-1.5 leading-relaxed">
+              <h3 className="text-lg font-black text-text-1">Fusion Station Ready</h3>
+              <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
                 Upload any combination of image, video, and audio above — each modality
                 is scored independently, then combined into one weighted verdict.
               </p>

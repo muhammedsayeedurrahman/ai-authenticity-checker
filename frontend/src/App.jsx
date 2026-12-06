@@ -22,6 +22,7 @@ const Multimodal = lazy(() => import('./pages/Multimodal'));
 const History = lazy(() => import('./pages/History'));
 const SystemStatus = lazy(() => import('./pages/SystemStatus'));
 const Compliance = lazy(() => import('./pages/Compliance'));
+const LegalIntelligence = lazy(() => import('./pages/LegalIntelligence'));
 
 function PageLoader() {
   return (
@@ -96,6 +97,7 @@ function App() {
             <Route path="/complaint" element={<Suspense fallback={<PageLoader />}><CyberComplaint /></Suspense>} />
             <Route path="/multimodal" element={<Suspense fallback={<PageLoader />}><Multimodal /></Suspense>} />
             <Route path="/history" element={<Suspense fallback={<PageLoader />}><History /></Suspense>} />
+            <Route path="/legal" element={<Suspense fallback={<PageLoader />}><LegalIntelligence /></Suspense>} />
             <Route path="/compliance" element={<Suspense fallback={<PageLoader />}><Compliance /></Suspense>} />
             <Route path="/system" element={<Suspense fallback={<PageLoader />}><SystemStatus /></Suspense>} />
           </Route>

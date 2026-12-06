@@ -124,14 +124,14 @@ export default function UploadZone({
         onDragLeave={() => setIsDragActive(false)}
         onDrop={handleDrop}
         onClick={() => { if (!preview) handleBrowseClick(); }}
-        className={`relative w-full rounded-xl flex flex-col items-center justify-center overflow-hidden min-h-[220px] border-2 border-dashed transition-colors duration-200 ${
+        className={`relative w-full rounded-lg flex flex-col items-center justify-center overflow-hidden min-h-[210px] border border-dashed transition-all duration-150 group ${
           preview ? '' : 'cursor-pointer'
         } ${
           rejected || sizeError
             ? 'border-risk-critical bg-risk-criticalDim'
             : isDragActive
-              ? 'border-accent bg-[rgba(59,130,246,0.05)]'
-              : 'border-border-mid bg-bg-inset'
+              ? 'border-accent bg-accent-dim'
+              : 'border-border-mid bg-bg-inset hover:border-accent/60'
         }`}
       >
         <input
@@ -196,7 +196,7 @@ export default function UploadZone({
                 <Check size={12} className="text-risk-clear flex-shrink-0" />
                 {preview.name}
               </span>
-              <span className="font-mono text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded text-[10px]">
+              <span className="font-mono text-accent bg-accent-dim px-1.5 py-0.5 rounded text-[10px]">
                 Video Loaded
               </span>
             </div>
@@ -204,7 +204,7 @@ export default function UploadZone({
         ) : preview && preview.url && preview.type?.startsWith('audio/') ? (
           /* Audio Preview Player */
           <div className="relative z-20 w-full h-full p-4 flex flex-col items-center justify-center space-y-3">
-            <div className="flex items-center gap-2 bg-purple-100/90 text-purple-900 px-3 py-1.5 rounded-xl border border-purple-200">
+            <div className="flex items-center gap-2 bg-accent-dim text-text-1 px-3 py-1.5 rounded-xl border border-border-dim">
               <Check size={14} className="text-emerald-600 flex-shrink-0" />
               <span className="text-xs font-bold truncate max-w-[200px]">
                 {preview.name || 'Audio clip loaded'}
@@ -215,7 +215,7 @@ export default function UploadZone({
               {[0.4, 0.7, 1.0, 0.6, 0.85, 0.45, 0.9, 0.75, 0.5, 0.95, 0.65, 0.35, 0.8, 0.55].map((h, i) => (
                 <span
                   key={i}
-                  className="w-1 bg-purple-500 rounded-full animate-pulse"
+                  className="w-1 bg-bg-inset0 rounded-full animate-pulse"
                   style={{ height: `${h * 24}px`, animationDelay: `${i * 80}ms` }}
                 />
               ))}
@@ -237,21 +237,26 @@ export default function UploadZone({
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center z-20 pointer-events-none text-center px-6 py-6">
-            <UploadCloud
-              size={30}
-              className={`mb-3 ${isDragActive ? 'text-accent' : 'text-text-3'}`}
-            />
-            <p className="text-sm font-medium text-text-2">
+            <div
+              className={`w-11 h-11 rounded-lg flex items-center justify-center mb-3 transition-colors border ${
+                isDragActive
+                  ? 'bg-accent text-white border-accent'
+                  : 'bg-bg-card text-accent border-border-dim group-hover:border-accent/50'
+              }`}
+            >
+              <UploadCloud size={20} />
+            </div>
+            <p className="text-sm font-semibold text-text-1">
               {label}
             </p>
-            <p className="text-xs mt-1 text-text-3">
-              Supports high-res forensic analysis
+            <p className="text-xs mt-1 text-text-2">
+              Preserves original resolution &amp; metadata for inspection
             </p>
-            <div className="flex gap-1.5 mt-3">
+            <div className="flex flex-wrap justify-center gap-1.5 mt-3">
               {badges.map((ext) => (
                 <span
                   key={ext}
-                  className="text-[10px] px-2 py-0.5 rounded font-mono bg-bg-elevated text-text-3 border border-border-dim"
+                  className="text-[10px] font-medium px-2 py-0.5 rounded font-mono bg-bg-card text-text-2 border border-border-dim"
                 >
                   {ext}
                 </span>

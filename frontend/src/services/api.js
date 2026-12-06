@@ -117,6 +117,7 @@ export const forensicApi = {
     formData.append('email', complainant.email || '');
     formData.append('address', complainant.address || '');
     formData.append('incident_description', complainant.incidentDescription || '');
+    formData.append('incident_type', complainant.incidentType || 'general');
     if (idProofFile) formData.append('id_proof', idProofFile);
 
     const response = await api.post('/api/v1/complaint/generate', formData, {

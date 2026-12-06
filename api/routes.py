@@ -367,6 +367,7 @@ async def api_generate_complaint(
     email: str = Form(""),
     address: str = Form(""),
     incident_description: str = Form(""),
+    incident_type: str = Form("general"),
     id_proof: Optional[UploadFile] = File(None),
     principal: Principal = Depends(get_principal),
 ):
@@ -395,6 +396,7 @@ async def api_generate_complaint(
         "email": email,
         "address": address,
         "incident_description": incident_description,
+        "incident_type": incident_type,
     }
 
     id_proof_payload = None

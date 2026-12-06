@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Single source of truth: CSS custom properties in index.css :root
+        // Dark Royal Obsidian (default) & Warm Ivory Light Mode tokens (index.css)
         bg: {
           void:     'var(--bg-void)',
           base:     'var(--bg-base)',
@@ -35,44 +35,41 @@ export default {
           clear:       'var(--risk-clear)',
           caution:     'var(--risk-caution)',
           critical:    'var(--risk-critical)',
-          clearDim:    'rgba(34,197,94,0.10)',
-          cautionDim:  'rgba(250,204,21,0.10)',
-          criticalDim: 'rgba(251,113,133,0.10)',
+          clearDim:    'var(--risk-clear-dim)',
+          cautionDim:  'var(--risk-caution-dim)',
+          criticalDim: 'var(--risk-critical-dim)',
         },
       },
       boxShadow: {
-        'card':       '0 4px 24px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.03)',
-        'card-hover': '0 12px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(59,130,246,0.22), 0 0 24px rgba(59,130,246,0.16)',
-        'modal':      '0 24px 64px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.05)',
-        'glow-blue':   '0 0 20px rgba(59,130,246,0.20)',
-        'glow-cyan':   '0 0 20px rgba(56,189,248,0.10)',
-        'glow-green':  '0 0 12px rgba(34,197,94,0.15)',
-        'glow-red':    '0 0 12px rgba(251,113,133,0.15)',
-        'glow-amber':  '0 0 12px rgba(250,204,21,0.15)',
+        'card':       'var(--shadow-card)',
+        'card-hover': 'var(--shadow-card-hover)',
+        'modal':      'var(--shadow-modal)',
+        'glow-blue':  '0 0 0 3px var(--accent-dim)',
+        'glow-cyan':  '0 0 0 3px var(--accent-dim)',
+        'glow-green': '0 0 0 3px var(--risk-clear-dim)',
+        'glow-red':   '0 0 0 3px var(--risk-critical-dim)',
+        'glow-amber': '0 0 0 3px var(--risk-caution-dim)',
       },
       fontFamily: {
-        sans:    ['Inter', 'system-ui', 'sans-serif'],
-        mono:    ['"JetBrains Mono"', '"Fira Code"', 'monospace'],
-        display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+        sans:    ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        serif:   ['"Instrument Serif"', 'Georgia', 'serif'],
+        mono:    ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
       },
       borderRadius: {
-        DEFAULT: '12px',
-        // Distinct key (not `lg`, which 17+ files already use for small
-        // icon boxes/toasts at Tailwind's default 8px) — the generous
-        // 18-22px "premium" radius is applied only via .card/.card-elevated
-        // in index.css, which reference var(--radius-lg) directly.
+        DEFAULT: '6px',
       },
       animation: {
-        'fade-in':  'fadeIn 0.35s ease-out',
-        'slide-up': 'slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
-        'shimmer':  'shimmer 2s linear infinite',
+        'fade-in':  'fadeIn 0.25s ease-out',
+        'slide-up': 'slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
+        'shimmer':  'shimmer 1.6s linear infinite',
       },
       keyframes: {
         fadeIn:  { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
-        slideUp: { '0%': { opacity: 0, transform: 'translateY(12px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+        slideUp: { '0%': { opacity: 0, transform: 'translateY(8px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
         shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
       },
     },
   },
   plugins: [],
-}
+};

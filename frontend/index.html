@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="ProofyX instantly detects AI-generated and deepfake photos, videos, voice clones, and forged documents. Upload any file and get a clear Real-or-AI verdict with a confidence score in seconds — free, private, no signup required." />
-    <meta name="theme-color" content="#06070A" />
+    <meta name="theme-color" content="#0B121F" />
     <meta name="google-site-verification" content="Q46GCxjLTEK6GwedgNzNoJOyWjdzYSNPVvpDlHIH7Hg" />
     <title>ProofyX — AI Deepfake & Authenticity Checker</title>
     <link rel="canonical" href="https://proofyx.unaux.com/" />
@@ -33,13 +33,23 @@
     <meta name="twitter:image" content="https://proofyx.unaux.com/og-image.jpg" />
     <meta name="twitter:image:alt" content="ProofyX facial authenticity scan showing a 98.7% authentic verdict" />
 
-    <!-- Fonts: preconnect + preload -->
+    <!-- Fonts: Cormorant Garamond & Instrument Serif (display), Plus Jakarta Sans & Inter (UI), IBM Plex Mono (telemetry) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('proofyx-theme');
+          if (saved === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Structured data: what ProofyX is, for both classic search rich
          results and AI answer engines (Google AI Overviews, Perplexity,

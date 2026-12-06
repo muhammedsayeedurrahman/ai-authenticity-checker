@@ -73,20 +73,20 @@ export default function ConfirmDialog({
         >
           {/* Backdrop */}
           <motion.div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-slate-950/55 backdrop-blur-xs"
             onClick={onCancel}
             aria-hidden="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.16 }}
           />
 
           {/* Dialog */}
           <motion.div
             ref={dialogRef}
             onKeyDown={handleKeyDown}
-            className="relative z-10 w-full max-w-sm rounded-xl p-6 bg-bg-card border border-border-mid shadow-modal"
+            className="relative z-10 w-full max-w-sm rounded-lg p-6 bg-bg-card border border-border-mid shadow-modal"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
@@ -94,9 +94,9 @@ export default function ConfirmDialog({
           >
             <div className="flex items-start gap-3 mb-4">
               <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border ${
+                className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 border ${
                   danger
-                    ? 'bg-risk-criticalDim border-[rgba(251,113,133,0.20)]'
+                    ? 'bg-risk-criticalDim border-[rgba(225,29,72,0.22)]'
                     : 'bg-accent-dim border-accent/20'
                 }`}
               >

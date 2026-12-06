@@ -20,16 +20,16 @@ export default function FrameTable({ framesRawStr }) {
   if (!framesRawStr) return null;
 
   const rows = parseFrameDetails(framesRawStr);
-  if (rows.length === 0) return <pre className="text-xs text-[#8F81A8]">{framesRawStr}</pre>;
+  if (rows.length === 0) return <pre className="text-xs text-text-3">{framesRawStr}</pre>;
 
   return (
-    <div className="w-full rounded-2xl overflow-hidden border border-purple-100 bg-white shadow-sm">
+    <div className="w-full rounded-xl overflow-hidden border border-border-dim bg-bg-card shadow-sm">
       {/* Mobile: card layout */}
       <div className="md:hidden space-y-2 p-2">
         {rows.map((row, idx) => (
-          <div key={idx} className="p-3 rounded-xl bg-purple-50/60 border border-purple-100">
+          <div key={idx} className="p-3 rounded-xl bg-bg-inset border border-border-dim">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-mono font-bold text-[#1E1238]">
+              <span className="text-xs font-mono font-bold text-text-1">
                 Frame {row[0]}
               </span>
               <span
@@ -43,12 +43,12 @@ export default function FrameTable({ framesRawStr }) {
               </span>
             </div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-              <span className="text-[#8F81A8]">Time</span>
-              <span className="font-mono text-[#1E1238] font-semibold">{row[1]}</span>
-              <span className="text-[#8F81A8]">Prediction</span>
-              <span className="text-[#1E1238] font-semibold">{row[3]}</span>
-              <span className="text-[#8F81A8]">Face</span>
-              <span className="text-[#1E1238] font-semibold">{row[4]}</span>
+              <span className="text-text-3">Time</span>
+              <span className="font-mono text-text-1 font-semibold">{row[1]}</span>
+              <span className="text-text-3">Prediction</span>
+              <span className="text-text-1 font-semibold">{row[3]}</span>
+              <span className="text-text-3">Face</span>
+              <span className="text-text-1 font-semibold">{row[4]}</span>
             </div>
           </div>
         ))}
@@ -58,21 +58,21 @@ export default function FrameTable({ framesRawStr }) {
       <div className="hidden md:block table-scroll">
         <table className="w-full text-left text-xs min-w-[700px]">
           <thead>
-            <tr className="bg-purple-100/60 border-b border-purple-200/70">
+            <tr className="bg-accent-dim border-b border-border-dim">
               {COLUMNS.map((col) => (
                 <th
                   key={col.key}
                   title={col.title}
-                  className={`px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider text-purple-900 ${col.center ? 'text-center' : ''}`}
+                  className={`px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider text-text-1 ${col.center ? 'text-center' : ''}`}
                 >
                   {col.label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-purple-100/70">
+          <tbody className="divide-y divide-border-dim">
             {rows.map((row, idx) => (
-              <tr key={idx} className="hover:bg-purple-50/60 transition-colors">
+              <tr key={idx} className="hover:bg-bg-inset transition-colors">
                 {COLUMNS.map((col) => {
                   const value = row[col.key];
                   if (col.isRisk) {
@@ -89,7 +89,7 @@ export default function FrameTable({ framesRawStr }) {
                   return (
                     <td
                       key={col.key}
-                      className={`px-3.5 py-2.5 font-mono ${col.center ? 'text-center' : ''} ${col.key === 0 ? 'text-[#1E1238] font-bold' : 'text-[#5B4E75]'}`}
+                      className={`px-3.5 py-2.5 font-mono ${col.center ? 'text-center' : ''} ${col.key === 0 ? 'text-text-1 font-bold' : 'text-text-2'}`}
                     >
                       {value}
                     </td>

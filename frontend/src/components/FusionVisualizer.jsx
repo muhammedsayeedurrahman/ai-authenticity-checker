@@ -10,7 +10,7 @@ const NODES = [
 
 const NODE_Y = 18;
 const HUB_Y = 82;
-const ACCENT = '#6D28D9';
+const ACCENT = '#D9481E';
 
 /**
  * Connects the 3 modality upload slots to a central "fusion" node —
@@ -58,8 +58,8 @@ export default function FusionVisualizer({ image, video, audio, isAnalyzing }) {
             transition={{ duration: 0.2 }}
             className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
               active[key]
-                ? 'bg-purple-100 border-purple-400 text-purple-700 shadow-sm'
-                : 'bg-white/60 border-purple-200/60 text-[#8F81A8]'
+                ? 'bg-accent-dim border-accent/60 text-accent shadow-sm'
+                : 'bg-bg-inset border-border-dim text-text-3'
             }`}
           >
             <Icon size={16} />
@@ -83,8 +83,8 @@ export default function FusionVisualizer({ image, video, audio, isAnalyzing }) {
           }
           className={`w-10 h-10 rounded-full flex items-center justify-center border ${
             anyActive
-              ? 'bg-gradient-to-tr from-purple-700 to-indigo-600 text-white border-purple-400 shadow-md shadow-purple-500/30'
-              : 'bg-white/60 border-purple-200/60 text-[#8F81A8]'
+              ? 'bg-accent text-white border-accent/60 shadow-md shadow-card'
+              : 'bg-bg-inset border-border-dim text-text-3'
           }`}
         >
           <Zap size={18} />

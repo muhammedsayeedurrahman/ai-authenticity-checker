@@ -1,29 +1,36 @@
 import React from 'react';
 
 /**
- * Consistent page header with sleek pill badge and modern typography.
+ * Clean, restrained forensic page header with structured hierarchy.
  */
-export default function PageHeader({ icon: Icon, title, subtitle, actions }) {
+export default function PageHeader({ icon: Icon, title, subtitle, badge, actions }) {
   return (
-    <header className="flex items-start justify-between flex-wrap gap-4 mb-6">
-      <div className="space-y-1">
-        <div className="flex items-center gap-3">
-          {Icon && (
-            <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-white border border-purple-200 shadow-sm text-purple-700 shadow-purple-500/10">
-              <Icon size={20} />
-            </div>
-          )}
-          <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-[#1E1238]">
-            {title}
-          </h1>
-        </div>
-        {subtitle && (
-          <p className="text-xs sm:text-sm text-[#5B4E75] font-medium leading-relaxed max-w-2xl pl-0 sm:pl-1">
-            {subtitle}
-          </p>
+    <header className="flex items-start justify-between flex-wrap gap-4 mb-6 pb-4 border-b border-border-dim">
+      <div className="flex items-start gap-3">
+        {Icon && (
+          <div className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center bg-bg-inset border border-border-dim text-accent mt-0.5">
+            <Icon size={18} />
+          </div>
         )}
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-text-1 leading-tight">
+              {title}
+            </h1>
+            {badge && (
+              <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-bg-inset text-text-2 border border-border-dim">
+                {badge}
+              </span>
+            )}
+          </div>
+          {subtitle && (
+            <p className="text-xs sm:text-sm text-text-2 leading-relaxed max-w-2xl">
+              {subtitle}
+            </p>
+          )}
+        </div>
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex items-center gap-2 self-center">{actions}</div>}
     </header>
   );
 }
