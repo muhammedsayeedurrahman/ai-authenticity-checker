@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -90,15 +91,6 @@ const SCENES = [
     desc: 'All findings seal into a traceable forensic dossier containing per-model scores, SHA-256 hashes, timestamps, and incident-specific Indian legal references.',
   },
 ];
-
-function getSceneIndexForProgress(p) {
-  if (p < 0.16) return 0;
-  if (p < 0.32) return 1;
-  if (p < 0.48) return 2;
-  if (p < 0.68) return 3;
-  if (p < 0.84) return 4;
-  return 5;
-}
 
 const PLATFORM_PILLARS = [
   {
@@ -191,17 +183,23 @@ const FAQS = [
   },
 ];
 
+const FLUID_EASE = [0.16, 1, 0.3, 1];
+
 export default function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeScene, setActiveScene] = useState(0);
   const [activeFaq, setActiveFaq] = useState(null);
 
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const supportsInView = typeof IntersectionObserver !== 'undefined';
+
   const heroTrackRef = useRef(null);
   const progressRef = useRef(0.0);
-  const progressBarRef = useRef(null);
-  const activeSceneRef = useRef(0);
 
-  // Connected 6-scene scroll scrubbing via GSAP ScrollTrigger (zero React re-renders per pixel)
+  // Subtle GPU-composited scroll parallax on the 3D Forensic Core background
   useEffect(() => {
     const track = heroTrackRef.current;
     if (!track || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -216,23 +214,11 @@ export default function Landing() {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: track,
-        start: 'top 64px',
-        end: 'bottom bottom',
+        start: 'top top',
+        end: 'bottom top',
         scrub: true,
         onUpdate: (self) => {
-          const p = self.progress;
-          progressRef.current = p;
-
-          const pct = Math.round(p * 100);
-          if (progressBarRef.current) {
-            progressBarRef.current.style.width = `${Math.max(4, pct)}%`;
-          }
-
-          const nextIdx = getSceneIndexForProgress(p);
-          if (nextIdx !== activeSceneRef.current) {
-            activeSceneRef.current = nextIdx;
-            setActiveScene(nextIdx);
-          }
+          progressRef.current = self.progress;
         },
       });
     }, track);
@@ -240,74 +226,48 @@ export default function Landing() {
     return () => ctx.revert();
   }, []);
 
-  const handleJumpScene = (idx) => {
-    const target = SCENES[idx];
-    if (!target) return;
-    activeSceneRef.current = idx;
-    setActiveScene(idx);
-    progressRef.current = target.progress;
-
-    const pct = Math.round(target.progress * 100);
-    if (progressBarRef.current) {
-      progressBarRef.current.style.width = `${Math.max(4, pct)}%`;
-    }
-
-    const track = heroTrackRef.current;
-    if (track && typeof window !== 'undefined') {
-      const rect = track.getBoundingClientRect();
-      const absTop = rect.top + window.scrollY - 64;
-      const scrollable = Math.max(0, track.offsetHeight - window.innerHeight + 64);
-      if (scrollable > 0) {
-        window.scrollTo({
-          top: absTop + scrollable * target.progress,
-          behavior: 'smooth',
-        });
-      }
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-[#080808] text-[#F3EEE5] font-sans antialiased selection:bg-[#D89A7B]/30 selection:text-[#F3EEE5]">
-      {/* ─── Floating Translucent Glass-Pill Navigation Bar ─────────── */}
+    <div className="min-h-screen bg-[#0B0A0A] text-[#F3EDE6] font-sans antialiased selection:bg-[#D4846A]/30 selection:text-[#F3EDE6]">
+      {/* ─── Floating Smoked-Glass Pill Navigation Bar ─────────── */}
       <header className="sticky top-0 z-50 pt-3 px-4 sm:px-6 pointer-events-none">
         <div className="lp-container !px-0 pointer-events-auto">
-          <div className="lp-nav-shell rounded-xl h-14 px-4 sm:px-5 flex items-center justify-between gap-4">
+          <div className="lp-nav-shell h-14 px-4 sm:px-5 flex items-center justify-between gap-4">
             <Link to="/" className="flex items-center gap-2.5 no-underline">
               <ProofyxMonogram size={26} />
-              <span className="lp-font-ui font-semibold tracking-[0.04em] text-[15px] text-[#F3EEE5]">
+              <span className="lp-font-ui font-semibold tracking-[0.02em] text-[15px] text-[#F3EDE6]">
                 ProofyX
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-[9.5px] font-mono uppercase tracking-[0.12em] px-2 py-0.5 rounded-full bg-[#8F2D2D]/85 text-[#F3EEE5] border border-[#D45B54]/40">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F3EEE5]" />
+              <span className="hidden sm:inline-flex items-center gap-1.5 lp-font-mono text-[9.5px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#161312] text-[#F3EDE6] border border-[#F3EDE6]/[0.1]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4846A]" />
                 AI Forensics
               </span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-[#A39E95]">
-              <a href="#optical-telemetry" className="hover:text-[#F3EEE5] transition-colors">Telemetry</a>
-              <a href="#platform" className="hover:text-[#F3EEE5] transition-colors">Platform</a>
-              <a href="#forensic-analysis" className="hover:text-[#F3EEE5] transition-colors">Forensics</a>
-              <Link to="/legal" className="hover:text-[#F3EEE5] transition-colors no-underline">Legal</Link>
-              <a href="#enterprise" className="hover:text-[#F3EEE5] transition-colors">Enterprise</a>
+            <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-[#9B938C]">
+              <a href="#telemetry" className="hover:text-[#F3EDE6] transition-colors">Telemetry</a>
+              <a href="#platform" className="hover:text-[#F3EDE6] transition-colors">Platform</a>
+              <a href="#forensic-analysis" className="hover:text-[#F3EDE6] transition-colors">Forensics</a>
+              <Link to="/legal" className="hover:text-[#F3EDE6] transition-colors no-underline">Legal</Link>
+              <a href="#enterprise" className="hover:text-[#F3EDE6] transition-colors">Enterprise</a>
             </nav>
 
-            <div className="hidden sm:flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-3.5">
               <Link
                 to="/dashboard"
-                className="text-xs font-medium text-[#A39E95] hover:text-[#F3EEE5] transition-colors no-underline"
+                className="text-xs font-medium text-[#9B938C] hover:text-[#F3EDE6] transition-colors no-underline"
               >
                 Workspace
               </Link>
-              <Link to="/dashboard" className="lp-btn-primary !py-1.5 !px-4 !text-xs">
+              <Link to="/dashboard" className="lp-btn-ghost-copper">
                 Open Lab
-                <ArrowRight size={13} />
+                <ArrowRight size={13} className="text-[#D4846A]" />
               </Link>
             </div>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden p-2 rounded-lg text-[#F3EEE5] hover:bg-[#1A1918]"
+              className="md:hidden p-2 rounded-lg text-[#F3EDE6] hover:bg-[#161312]"
               aria-label="Toggle Menu"
             >
               {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
@@ -315,15 +275,15 @@ export default function Landing() {
           </div>
 
           {mobileMenuOpen && (
-            <div className="md:hidden mt-2 rounded-xl lp-nav-shell px-5 py-4 space-y-3 text-sm">
-              <a href="#optical-telemetry" onClick={() => setMobileMenuOpen(false)} className="block text-[#A39E95]">Telemetry</a>
-              <a href="#platform" onClick={() => setMobileMenuOpen(false)} className="block text-[#A39E95]">Platform</a>
-              <a href="#forensic-analysis" onClick={() => setMobileMenuOpen(false)} className="block text-[#A39E95]">Forensic Analysis</a>
-              <Link to="/legal" onClick={() => setMobileMenuOpen(false)} className="block text-[#A39E95]">Legal Intelligence</Link>
-              <a href="#enterprise" onClick={() => setMobileMenuOpen(false)} className="block text-[#A39E95]">Enterprise</a>
-              <div className="pt-2 border-t border-[#F3EEE5]/[0.08]">
-                <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="lp-btn-primary w-full">
-                  Open Workspace
+            <div className="md:hidden mt-2 rounded-2xl lp-nav-shell px-5 py-4 space-y-3 text-sm">
+              <a href="#telemetry" onClick={() => setMobileMenuOpen(false)} className="block text-[#9B938C] hover:text-[#F3EDE6]">Telemetry</a>
+              <a href="#platform" onClick={() => setMobileMenuOpen(false)} className="block text-[#9B938C] hover:text-[#F3EDE6]">Platform</a>
+              <a href="#forensic-analysis" onClick={() => setMobileMenuOpen(false)} className="block text-[#9B938C] hover:text-[#F3EDE6]">Forensic Analysis</a>
+              <Link to="/legal" onClick={() => setMobileMenuOpen(false)} className="block text-[#9B938C] hover:text-[#F3EDE6]">Legal Intelligence</Link>
+              <a href="#enterprise" onClick={() => setMobileMenuOpen(false)} className="block text-[#9B938C] hover:text-[#F3EDE6]">Enterprise</a>
+              <div className="pt-2 border-t border-[#F3EDE6]/[0.08] flex items-center gap-3">
+                <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="lp-btn-ghost-copper w-full justify-center">
+                  Open Lab
                 </Link>
               </div>
             </div>
@@ -331,43 +291,61 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* ─── Full-Bleed Looping Video + Volumetric Prism Hero ────────── */}
+      {/* ─── Uncluttered Luxury Forensic Hardware Hero ────────── */}
       <section
         ref={heroTrackRef}
-        className="relative -mt-[68px] pt-[68px] border-b border-[#F3EEE5]/[0.08] overflow-x-clip lg:h-[420vh]"
+        className="relative -mt-[68px] pt-[68px] border-b border-[#F3EDE6]/[0.08] overflow-hidden"
       >
-        <div className="relative lg:sticky lg:top-0 lg:h-screen flex flex-col justify-between overflow-hidden">
+        <div className="relative min-h-[88vh] flex flex-col justify-between">
           {/* Full-bleed continuous looping 3D Forensic Core + Volumetric Prism Beams */}
           <ForensicCoreVideo progressRef={progressRef} background />
 
           {/* Subtle architectural optical grid overlay */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 lp-oxford-grid opacity-55"
+            className="pointer-events-none absolute inset-0 lp-oxford-grid opacity-45"
           />
 
-          {/* Foreground Hero Grid */}
-          <div className="relative z-10 lp-container w-full flex-1 flex items-center pt-20 pb-8 lg:py-0">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center w-full">
-              {/* Left Column: Editorial-Precision Display Headline + Pill CTAs + 3D Stage Deck */}
-              <div className="lg:col-span-6 space-y-5">
-                <div className="inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.18em] text-[#D89A7B]">
-                  <span className="w-6 h-px bg-[#D89A7B]" />
+          {/* Foreground 2-Column Hero Grid: 48% Editorial Copy / 52% Open 3D Console */}
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-6 flex-1 flex items-center py-10 lg:py-14">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)] gap-10 lg:gap-12 items-center w-full">
+              {/* Left Column (~48%): Eyebrow, Headline, Subcopy, Primary + Secondary CTAs */}
+              <div className="space-y-6 max-w-xl">
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 0.55, delay: 0.04, ease: FLUID_EASE }}
+                  className="inline-flex items-center gap-2.5 lp-font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#D4846A]"
+                >
+                  <span className="w-6 h-px bg-[#D4846A]" />
                   DIGITAL FORENSIC INTELLIGENCE
-                </div>
+                </motion.div>
 
-                <h1 className="lp-font-ui text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.025em] leading-[1.04] text-[#F3EEE5]">
+                <motion.h1
+                  initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 0.65, delay: 0.10, ease: FLUID_EASE }}
+                  className="lp-font-ui text-4xl sm:text-5xl lg:text-[64px] xl:text-[74px] font-bold tracking-[-0.03em] leading-[1.02] text-[#F3EDE6]"
+                >
                   The Truth Layer for{' '}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F3EEE5] via-[#E7B49A] to-[#D89A7B]">
-                    Digital Media.
-                  </span>
-                </h1>
+                  <span className="text-[#D4846A]">Digital Media.</span>
+                </motion.h1>
 
-                <p className="text-sm sm:text-base text-[#A39E95] leading-relaxed max-w-lg">
+                <motion.p
+                  initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 0.65, delay: 0.16, ease: FLUID_EASE }}
+                  className="text-sm sm:text-base text-[#9B938C] leading-relaxed max-w-lg"
+                >
                   Advanced multimodal AI forensics to investigate synthetic media, deepfakes, and digital authenticity — verifying every pixel, frame, and waveform.
-                </p>
+                </motion.p>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 0.6, delay: 0.22, ease: FLUID_EASE }}
+                  className="flex flex-wrap items-center gap-3.5 pt-1"
+                >
                   <Link to="/dashboard" className="lp-btn-primary">
                     Start an Investigation
                     <ArrowRight size={15} />
@@ -375,39 +353,31 @@ export default function Landing() {
                   <a href="#optical-telemetry" className="lp-btn-secondary">
                     Explore Telemetry Console
                   </a>
-                </div>
-
-                {/* 3D Fanned Collector-Style Stage Deck */}
-                <ForensicStageDeck
-                  scenes={SCENES}
-                  activeScene={activeScene}
-                  progressBarRef={progressBarRef}
-                  onSelectScene={handleJumpScene}
-                />
+                </motion.div>
               </div>
 
-              {/* Right Column: Clean unobstructed viewport for the looping 3D video & volumetric beams */}
-              <div className="hidden lg:block lg:col-span-6 pointer-events-none" aria-hidden="true" />
+              {/* Right Column (~52%): Unobstructed showcase for the 3D smoked-glass console */}
+              <div className="hidden lg:block pointer-events-none" aria-hidden="true" />
             </div>
           </div>
 
-          {/* Bottom 4-Cell Forensic HUD Status Strip (inspired by reference hero bar) */}
-          <div className="relative z-10 lp-container w-full pb-5 hidden sm:block">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-[10.5px] font-mono uppercase tracking-[0.12em]">
-              <div className="px-3.5 py-2 rounded-md bg-[#0E0E0D]/80 border border-[#F3EEE5]/[0.1] backdrop-blur-md flex items-center gap-2 text-[#C9C3B9]">
-                <Lock size={12} className="text-[#D89A7B] flex-shrink-0" />
+          {/* Bottom 4-Cell Smoked-Glass HUD Status Strip */}
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-6 pb-5 hidden sm:block">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lp-font-mono text-[10.5px] uppercase tracking-[0.14em]">
+              <div className="px-3.5 py-2 rounded-lg lp-smoked-glass flex items-center gap-2 text-[#9B938C]">
+                <Lock size={12} className="text-[#D4846A] flex-shrink-0" />
                 <span>INTEGRITY SECURED · SHA-256</span>
               </div>
-              <div className="px-3.5 py-2 rounded-md bg-[#0E0E0D]/80 border border-[#F3EEE5]/[0.1] backdrop-blur-md flex items-center gap-2 text-[#C9C3B9]">
-                <ShieldCheck size={12} className="text-[#D89A7B] flex-shrink-0" />
+              <div className="px-3.5 py-2 rounded-lg lp-smoked-glass flex items-center gap-2 text-[#9B938C]">
+                <ShieldCheck size={12} className="text-[#D4846A] flex-shrink-0" />
                 <span>AI FORENSICS LIVE</span>
               </div>
-              <div className="px-3.5 py-2 rounded-md bg-[#0E0E0D]/80 border border-[#F3EEE5]/[0.1] backdrop-blur-md flex items-center gap-2 text-[#C9C3B9]">
-                <Layers size={12} className="text-[#D89A7B] flex-shrink-0" />
+              <div className="px-3.5 py-2 rounded-lg lp-smoked-glass flex items-center gap-2 text-[#9B938C]">
+                <Layers size={12} className="text-[#D4846A] flex-shrink-0" />
                 <span>4-MODALITY PIPELINE</span>
               </div>
-              <div className="px-3.5 py-2 rounded-md bg-[#0E0E0D]/80 border border-[#F3EEE5]/[0.1] backdrop-blur-md flex items-center gap-2 text-[#C9C3B9]">
-                <Database size={12} className="text-[#D89A7B] flex-shrink-0" />
+              <div className="px-3.5 py-2 rounded-lg lp-smoked-glass flex items-center gap-2 text-[#9B938C]">
+                <Database size={12} className="text-[#D4846A] flex-shrink-0" />
                 <span>ZERO MEDIA RETENTION</span>
               </div>
             </div>
@@ -415,20 +385,34 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ─── Below-the-Fold 6-Stage ProofyX Core Pipeline Showcase ─── */}
+      <ForensicStageDeck
+        scenes={SCENES}
+        activeScene={activeScene}
+        onSelectScene={setActiveScene}
+      />
+
       {/* ─── Interactive Optical Telemetry Cockpit Showcase ─────────── */}
       <OpticalTelemetryShowcase />
 
       {/* ─── Platform Architecture (3 Focused Environments) ─────────── */}
-      <section id="platform" className="bg-[#0D0D0C] py-20 border-b border-[#F3EEE5]/[0.08]">
-        <div className="lp-container space-y-12">
+      <section id="platform" className="bg-[#0B0A0A] py-20 border-b border-[#F3EDE6]/[0.08]">
+        <motion.div
+          initial={reducedMotion || !supportsInView ? false : { opacity: 0, y: 20 }}
+          animate={!supportsInView ? { opacity: 1, y: 0 } : undefined}
+          whileInView={supportsInView ? { opacity: 1, y: 0 } : undefined}
+          viewport={{ once: true, amount: 0.16 }}
+          transition={reducedMotion || !supportsInView ? { duration: 0 } : { duration: 0.65, ease: FLUID_EASE }}
+          className="lp-container space-y-12"
+        >
           <div className="max-w-2xl space-y-3">
-            <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#D89A7B]">
+            <p className="lp-font-mono text-[11px] uppercase tracking-[0.18em] text-[#D4846A]">
               Platform Architecture
             </p>
-            <h2 className="lp-font-ui text-3xl sm:text-4xl font-semibold tracking-tight text-[#F3EEE5]">
+            <h2 className="lp-font-ui text-3xl sm:text-4xl font-semibold tracking-tight text-[#F3EDE6]">
               Built for investigators, legal teams, and institutional reviewers.
             </h2>
-            <p className="text-sm text-[#A39E95] leading-relaxed">
+            <p className="text-sm text-[#9B938C] leading-relaxed">
               Every operational screen prioritizes evidence legibility, honest statistical boundaries, and clear separation between technical findings and legal research.
             </p>
           </div>
@@ -437,23 +421,23 @@ export default function Landing() {
             {PLATFORM_PILLARS.map(({ icon: Icon, code, title, desc, link, cta }) => (
               <div
                 key={title}
-                className="bg-[#121211] border border-[#F3EEE5]/[0.09] hover:border-[#D89A7B]/55 rounded-lg p-6 flex flex-col justify-between gap-6 transition-colors"
+                className="lp-smoked-glass hover:-translate-y-0.5 hover:border-[#D4846A]/55 rounded-2xl p-6 flex flex-col justify-between gap-6"
               >
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-mono tracking-wider text-[#D89A7B]">
+                    <span className="lp-font-mono text-[10.5px] tracking-wider text-[#D4846A]">
                       {code}
                     </span>
-                    <div className="w-9 h-9 rounded-md bg-[#0A0A09] border border-[#D89A7B]/35 text-[#D89A7B] flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-lg bg-[#0B0A0A] border border-[#D4846A]/35 text-[#D4846A] flex items-center justify-center">
                       <Icon size={17} />
                     </div>
                   </div>
-                  <h3 className="text-lg font-semibold text-[#F3EEE5]">{title}</h3>
-                  <p className="text-sm text-[#A39E95] leading-relaxed">{desc}</p>
+                  <h3 className="text-lg font-semibold text-[#F3EDE6]">{title}</h3>
+                  <p className="text-sm text-[#9B938C] leading-relaxed">{desc}</p>
                 </div>
                 <Link
                   to={link}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D89A7B] hover:text-[#F3EEE5] transition-colors no-underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4846A] hover:text-[#F3EDE6] transition-colors no-underline"
                 >
                   {cta}
                   <ArrowRight size={14} />
@@ -461,24 +445,31 @@ export default function Landing() {
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ─── Multimodal Forensic Capabilities ───────────────────────── */}
-      <section id="forensic-analysis" className="bg-[#080808] py-20 border-b border-[#F3EEE5]/[0.08]">
-        <div className="lp-container space-y-12">
+      <section id="forensic-analysis" className="bg-[#0B0A0A] py-20 border-b border-[#F3EDE6]/[0.08]">
+        <motion.div
+          initial={reducedMotion || !supportsInView ? false : { opacity: 0, y: 20 }}
+          animate={!supportsInView ? { opacity: 1, y: 0 } : undefined}
+          whileInView={supportsInView ? { opacity: 1, y: 0 } : undefined}
+          viewport={{ once: true, amount: 0.16 }}
+          transition={reducedMotion || !supportsInView ? { duration: 0 } : { duration: 0.65, ease: FLUID_EASE }}
+          className="lp-container space-y-12"
+        >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-3">
-              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#D89A7B]">
+              <p className="lp-font-mono text-[11px] uppercase tracking-[0.18em] text-[#D4846A]">
                 Forensic Analysis Suite
               </p>
-              <h2 className="lp-font-ui text-3xl sm:text-4xl font-semibold tracking-tight text-[#F3EEE5]">
+              <h2 className="lp-font-ui text-3xl sm:text-4xl font-semibold tracking-tight text-[#F3EDE6]">
                 Multimodal inspection with transparent model boundaries.
               </h2>
             </div>
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D89A7B] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4846A] hover:underline"
             >
               Open Workspace
               <ArrowRight size={14} />
@@ -490,57 +481,64 @@ export default function Landing() {
               <Link
                 key={title}
                 to={to}
-                className="group p-5 rounded-lg border border-[#F3EEE5]/[0.09] bg-[#121211]/90 hover:bg-[#191817] hover:border-[#D89A7B]/55 transition-all no-underline flex flex-col justify-between gap-4"
+                className="group p-5 rounded-2xl lp-smoked-glass hover:-translate-y-0.5 hover:border-[#D4846A]/55 no-underline flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="w-8 h-8 rounded-md bg-[#0A0A09] border border-[#F3EEE5]/[0.1] text-[#D89A7B] flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-[#0B0A0A] border border-[#F3EDE6]/[0.1] text-[#D4846A] flex items-center justify-center">
                       <Icon size={16} />
                     </div>
-                    <span className="text-[10px] font-mono text-[#7D776F]">{engines}</span>
+                    <span className="lp-font-mono text-[10px] text-[#9B938C]">{engines}</span>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#F3EEE5] group-hover:text-[#D89A7B] transition-colors">
+                  <h3 className="text-sm font-semibold text-[#F3EDE6] group-hover:text-[#D4846A] transition-colors">
                     {title}
                   </h3>
-                  <p className="text-xs text-[#A39E95] leading-relaxed">{desc}</p>
+                  <p className="text-xs text-[#9B938C] leading-relaxed">{desc}</p>
                 </div>
-                <span className="text-xs font-medium text-[#D89A7B] inline-flex items-center gap-1">
+                <span className="text-xs font-medium text-[#D4846A] inline-flex items-center gap-1">
                   Open module <ArrowRight size={12} />
                 </span>
               </Link>
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ─── Enterprise Accountability & Methodology ────────────────── */}
-      <section id="enterprise" className="bg-[#0D0D0C] py-20 border-b border-[#F3EEE5]/[0.08]">
-        <div className="lp-container max-w-5xl space-y-12">
+      <section id="enterprise" className="bg-[#0B0A0A] py-20 border-b border-[#F3EDE6]/[0.08]">
+        <motion.div
+          initial={reducedMotion || !supportsInView ? false : { opacity: 0, y: 20 }}
+          animate={!supportsInView ? { opacity: 1, y: 0 } : undefined}
+          whileInView={supportsInView ? { opacity: 1, y: 0 } : undefined}
+          viewport={{ once: true, amount: 0.14 }}
+          transition={reducedMotion || !supportsInView ? { duration: 0 } : { duration: 0.65, ease: FLUID_EASE }}
+          className="lp-container max-w-5xl space-y-12"
+        >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="p-5 rounded-lg bg-[#121211] border border-[#F3EEE5]/[0.09] space-y-1.5">
-              <p className="text-[10.5px] font-mono uppercase tracking-wider text-[#D89A7B]">
+            <div className="p-5 rounded-2xl lp-smoked-glass space-y-1.5">
+              <p className="lp-font-mono text-[10.5px] uppercase tracking-wider text-[#D4846A]">
                 Measured Evaluation
               </p>
-              <p className="font-mono text-2xl font-semibold text-[#F3EEE5]">82.5%</p>
-              <p className="text-xs text-[#A39E95] leading-relaxed">
+              <p className="lp-font-mono text-2xl font-semibold text-[#F3EDE6]">82.5%</p>
+              <p className="text-xs text-[#9B938C] leading-relaxed">
                 CorefakeNet accuracy measured on 332 held-out portraits. Independent audio evaluation is in progress.
               </p>
             </div>
-            <div className="p-5 rounded-lg bg-[#121211] border border-[#F3EEE5]/[0.09] space-y-1.5">
-              <p className="text-[10.5px] font-mono uppercase tracking-wider text-[#D89A7B]">
+            <div className="p-5 rounded-2xl lp-smoked-glass space-y-1.5">
+              <p className="lp-font-mono text-[10.5px] uppercase tracking-wider text-[#D4846A]">
                 Evidence Integrity
               </p>
-              <p className="font-mono text-2xl font-semibold text-[#F3EEE5]">SHA-256 · C2PA</p>
-              <p className="text-xs text-[#A39E95] leading-relaxed">
+              <p className="lp-font-mono text-2xl font-semibold text-[#F3EDE6]">SHA-256 · C2PA</p>
+              <p className="text-xs text-[#9B938C] leading-relaxed">
                 Cryptographic digests, timestamps, and per-model breakdowns structured to support BSA 2023 §63 workflows.
               </p>
             </div>
-            <div className="p-5 rounded-lg bg-[#121211] border border-[#F3EEE5]/[0.09] space-y-1.5">
-              <p className="text-[10.5px] font-mono uppercase tracking-wider text-[#D89A7B]">
+            <div className="p-5 rounded-2xl lp-smoked-glass space-y-1.5">
+              <p className="lp-font-mono text-[10.5px] uppercase tracking-wider text-[#D4846A]">
                 Privacy Architecture
               </p>
-              <p className="font-mono text-2xl font-semibold text-[#F3EEE5]">Zero Retention</p>
-              <p className="text-xs text-[#A39E95] leading-relaxed">
+              <p className="lp-font-mono text-2xl font-semibold text-[#F3EDE6]">Zero Retention</p>
+              <p className="text-xs text-[#9B938C] leading-relaxed">
                 Uploaded media is processed in temporary memory and discarded immediately; files are never used for training.
               </p>
             </div>
@@ -548,15 +546,15 @@ export default function Landing() {
 
           <div className="space-y-5">
             <div className="space-y-2">
-              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#D89A7B]">
+              <p className="lp-font-mono text-[11px] uppercase tracking-[0.18em] text-[#D4846A]">
                 Methodology &amp; Governance
               </p>
-              <h2 className="lp-font-ui text-3xl font-semibold tracking-tight text-[#F3EEE5]">
+              <h2 className="lp-font-ui text-3xl font-semibold tracking-tight text-[#F3EDE6]">
                 Frequently Asked Questions
               </h2>
             </div>
 
-            <div className="divide-y divide-[#F3EEE5]/[0.08] border border-[#F3EEE5]/[0.09] rounded-lg bg-[#121211] overflow-hidden">
+            <div className="divide-y divide-[#F3EDE6]/[0.08] rounded-2xl lp-smoked-glass overflow-hidden">
               {FAQS.map((item, idx) => {
                 const open = activeFaq === idx;
                 return (
@@ -564,16 +562,16 @@ export default function Landing() {
                     <button
                       type="button"
                       onClick={() => setActiveFaq(open ? null : idx)}
-                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#191817] transition-colors"
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#F3EDE6]/[0.03] transition-colors"
                     >
-                      <span className="text-sm font-medium text-[#F3EEE5]">{item.q}</span>
+                      <span className="text-sm font-medium text-[#F3EDE6]">{item.q}</span>
                       <ChevronDown
                         size={16}
-                        className={`text-[#D89A7B] flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+                        className={`text-[#D4846A] flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
                       />
                     </button>
                     {open && (
-                      <div className="px-5 pb-4 text-sm text-[#A39E95] leading-relaxed">
+                      <div className="px-5 pb-4 text-sm text-[#9B938C] leading-relaxed">
                         {item.a}
                       </div>
                     )}
@@ -583,12 +581,12 @@ export default function Landing() {
             </div>
           </div>
 
-          <div className="p-6 sm:p-8 rounded-lg bg-[#121211] border border-[#D89A7B]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="p-6 sm:p-8 rounded-2xl lp-smoked-glass border-[#D4846A]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="space-y-1.5">
-              <p className="lp-font-ui text-2xl font-semibold text-[#F3EEE5]">
+              <p className="lp-font-ui text-2xl font-semibold text-[#F3EDE6]">
                 Begin a forensic investigation.
               </p>
-              <p className="text-xs text-[#A39E95]">
+              <p className="text-xs text-[#9B938C]">
                 Inspect media across all modalities, triage flagged cases, and research source-grounded legal references.
               </p>
             </div>
@@ -608,22 +606,22 @@ export default function Landing() {
               </a>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ─── Footer ─────────────────────────────────────────────────── */}
-      <footer className="bg-[#080808] text-[#7D776F] py-10 text-xs">
+      <footer className="bg-[#0B0A0A] text-[#9B938C] py-10 text-xs">
         <div className="lp-container flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <ProofyxMonogram size={22} />
-            <span className="font-mono font-semibold tracking-[0.14em] uppercase text-[#F3EEE5]">PROOFYX</span>
+            <span className="lp-font-mono font-semibold tracking-[0.14em] uppercase text-[#F3EDE6]">PROOFYX</span>
             <span>·</span>
             <span>Digital Media Forensics &amp; Evidence Intelligence</span>
           </div>
-          <div className="flex items-center gap-5 font-mono text-[11px]">
-            <span className="inline-flex items-center gap-1"><Lock size={11} className="text-[#D89A7B]" /> Zero Media Retention</span>
-            <span className="inline-flex items-center gap-1"><Database size={11} className="text-[#D89A7B]" /> SHA-256 Logged</span>
-            <span className="inline-flex items-center gap-1"><CheckCircle2 size={11} className="text-[#D89A7B]" /> Explainable Evidence</span>
+          <div className="flex items-center gap-5 lp-font-mono text-[11px]">
+            <span className="inline-flex items-center gap-1"><Lock size={11} className="text-[#D4846A]" /> Zero Media Retention</span>
+            <span className="inline-flex items-center gap-1"><Database size={11} className="text-[#D4846A]" /> SHA-256 Logged</span>
+            <span className="inline-flex items-center gap-1"><CheckCircle2 size={11} className="text-[#D4846A]" /> Explainable Evidence</span>
           </div>
         </div>
       </footer>

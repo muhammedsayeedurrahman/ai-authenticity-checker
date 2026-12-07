@@ -1,4 +1,17 @@
-/* ProofyX Public Landing — Obsidian Carbon (#080808), Warm Ivory (#F3EEE5) & Rose-Copper Optical Light (#D89A7B) */
+/* ProofyX Public Landing — Luxury Forensic Hardware (Matte Obsidian #0B0A0A, Pearl Ivory #F3EDE6 & Burnished Rose-Copper #D4846A) */
+
+:root {
+  --lp-canvas: #0B0A0A;
+  --lp-surface: #161312;
+  --lp-accent: #D4846A;
+  --lp-ink: #F3EDE6;
+  --lp-ink-muted: #9B938C;
+  --lp-hairline: rgba(243, 237, 230, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+}
 
 .lp-container {
   max-width: 1280px;
@@ -9,71 +22,111 @@
 /* Subtle architectural optical reticle grid */
 .lp-oxford-grid {
   background-image:
-    linear-gradient(to right, rgba(243, 238, 229, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(243, 238, 229, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(243, 237, 230, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 237, 230, 0.04) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-/* Floating glass-pill navigation shell */
+/* Floating smoked-glass navigation shell */
 .lp-nav-shell {
-  background: rgba(14, 14, 13, 0.78);
-  border: 1px solid rgba(243, 238, 229, 0.12);
+  background: rgba(22, 19, 18, 0.8);
+  border: 1px solid rgba(243, 237, 230, 0.08);
+  border-radius: 16px;
   box-shadow:
-    0 12px 36px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(243, 238, 229, 0.06);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(243, 237, 230, 0.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
-/* Primary Pill CTA: Warm Ivory (#F3EEE5) + Obsidian Carbon (#080808) ink + Rose-Copper hover halo */
+/* Smoked glass surface card */
+.lp-smoked-glass {
+  background: rgba(22, 19, 18, 0.84);
+  border: 1px solid rgba(243, 237, 230, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.36s ease,
+    box-shadow 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Primary Pill CTA: Pearl Ivory (#F3EDE6) + Matte Obsidian (#0B0A0A) ink */
 .lp-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  background: #f3eee5;
-  color: #080808;
+  background: #F3EDE6;
+  color: #0B0A0A;
   font-weight: 600;
   font-size: 0.875rem;
-  letter-spacing: 0.005em;
-  padding: 0.72rem 1.45rem;
+  letter-spacing: -0.01em;
+  padding: 0.8rem 1.55rem;
   border-radius: 9999px;
-  border: 1px solid rgba(243, 238, 229, 0.92);
-  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.22s ease, transform 0.14s ease;
+  border: 1px solid rgba(243, 237, 230, 0.94);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease, transform 0.16s ease;
   text-decoration: none;
 }
 
 .lp-btn-primary:hover {
-  background: #ffffff;
-  border-color: #d89a7b;
-  box-shadow: 0 0 0 1px rgba(216, 154, 123, 0.55), 0 8px 28px rgba(216, 154, 123, 0.28);
-  color: #080808;
+  background: #FFFFFF;
+  border-color: #D4846A;
+  box-shadow: 0 0 0 1px rgba(212, 132, 106, 0.5), 0 10px 30px rgba(212, 132, 106, 0.24);
+  color: #0B0A0A;
   transform: translateY(-1px);
 }
 
-/* Secondary Pill CTA: Translucent Carbon + Crisp Hairline */
+/* Secondary Pill CTA: Smoked Glass (#161312/80) + 1px hairline border */
 .lp-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  background: rgba(16, 16, 15, 0.72);
-  color: #f3eee5;
+  background: rgba(22, 19, 18, 0.8);
+  color: #F3EDE6;
   font-weight: 500;
   font-size: 0.875rem;
-  padding: 0.72rem 1.45rem;
+  padding: 0.8rem 1.5rem;
   border-radius: 9999px;
-  border: 1px solid rgba(243, 238, 229, 0.18);
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+  border: 1px solid rgba(243, 237, 230, 0.12);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease;
   text-decoration: none;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .lp-btn-secondary:hover {
-  background: rgba(28, 26, 24, 0.88);
-  border-color: rgba(216, 154, 123, 0.55);
-  color: #f3eee5;
+  background: rgba(30, 26, 25, 0.92);
+  border-color: rgba(212, 132, 106, 0.45);
+  color: #F3EDE6;
   transform: translateY(-1px);
+}
+
+/* Navbar Ghost Pill: Transparent + Rose-Copper hairline border so hero CTA stays dominant */
+.lp-btn-ghost-copper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: transparent;
+  color: #F3EDE6;
+  font-weight: 500;
+  font-size: 0.75rem;
+  padding: 0.44rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(212, 132, 106, 0.45);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease, transform 0.14s ease;
+  text-decoration: none;
+}
+
+.lp-btn-ghost-copper:hover {
+  background: rgba(212, 132, 106, 0.12);
+  border-color: #D4846A;
+  box-shadow: 0 0 18px rgba(212, 132, 106, 0.22);
+  color: #F3EDE6;
+  transform: translateY(-0.5px);
 }
 
 /* ─── Typography Helpers ──────────────────────────────────────────── */
@@ -85,26 +138,36 @@
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 
+.lp-font-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 /* ─── Volumetric Optical Prism Light Beams (Hero Visual Effects) ──── */
 @keyframes lp-beam-drift {
-  0%, 100% {
-    opacity: 0.68;
+
+  0%,
+  100% {
+    opacity: 0.65;
     transform: translate3d(0, 0, 0) scaleY(1);
   }
+
   50% {
-    opacity: 0.92;
-    transform: translate3d(1.5%, -1.5%, 0) scaleY(1.06);
+    opacity: 0.88;
+    transform: translate3d(1.5%, -1.5%, 0) scaleY(1.05);
   }
 }
 
 @keyframes lp-beam-drift-alt {
-  0%, 100% {
-    opacity: 0.55;
-    transform: translate3d(0, 0, 0) scaleY(1.04);
+
+  0%,
+  100% {
+    opacity: 0.52;
+    transform: translate3d(0, 0, 0) scaleY(1.03);
   }
+
   50% {
-    opacity: 0.85;
-    transform: translate3d(-1.5%, 1.2%, 0) scaleY(0.96);
+    opacity: 0.80;
+    transform: translate3d(-1.5%, 1.2%, 0) scaleY(0.97);
   }
 }
 
@@ -113,12 +176,15 @@
     transform: translateY(-100%);
     opacity: 0;
   }
+
   15% {
     opacity: 0.9;
   }
+
   85% {
     opacity: 0.9;
   }
+
   100% {
     transform: translateY(420%);
     opacity: 0;
@@ -126,78 +192,77 @@
 }
 
 @keyframes lp-mote-float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(0, 0, 0);
     opacity: 0.25;
   }
+
   50% {
     transform: translate3d(8px, -12px, 0);
-    opacity: 0.8;
+    opacity: 0.78;
   }
 }
 
 .lp-beam-copper {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(216, 154, 123, 0.14) 22%,
-    rgba(231, 174, 143, 0.52) 50%,
-    rgba(243, 238, 229, 0.22) 72%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(212, 132, 106, 0.14) 22%,
+      rgba(212, 132, 106, 0.46) 50%,
+      rgba(243, 237, 230, 0.20) 72%,
+      transparent 100%);
   filter: blur(22px);
   mix-blend-mode: screen;
   animation: lp-beam-drift 9s ease-in-out infinite;
 }
 
 .lp-beam-ivory {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(243, 238, 229, 0.14) 24%,
-    rgba(248, 241, 228, 0.56) 50%,
-    rgba(216, 154, 123, 0.18) 76%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(243, 237, 230, 0.14) 24%,
+      rgba(243, 237, 230, 0.48) 50%,
+      rgba(212, 132, 106, 0.16) 76%,
+      transparent 100%);
   filter: blur(18px);
   mix-blend-mode: screen;
   animation: lp-beam-drift-alt 11s ease-in-out infinite;
 }
 
 .lp-scan-laser {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(216, 154, 123, 0.12) 40%,
-    rgba(243, 238, 229, 0.85) 50%,
-    rgba(216, 154, 123, 0.12) 60%,
-    transparent 100%
-  );
+  background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(212, 132, 106, 0.12) 40%,
+      rgba(243, 237, 230, 0.85) 50%,
+      rgba(212, 132, 106, 0.12) 60%,
+      transparent 100%);
   animation: lp-scan-sweep 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Graduated ruler micro-ticks under Neural Signal Bars */
 .lp-telemetry-ruler {
-  background-image: repeating-linear-gradient(
-    to right,
-    rgba(243, 238, 229, 0.22) 0px,
-    rgba(243, 238, 229, 0.22) 1px,
-    transparent 1px,
-    transparent 6px
-  );
+  background-image: repeating-linear-gradient(to right,
+      rgba(243, 237, 230, 0.22) 0px,
+      rgba(243, 237, 230, 0.22) 1px,
+      transparent 1px,
+      transparent 6px);
 }
 
 /* Telemetry HUD Panel Frame */
 .lp-hud-panel {
-  background: linear-gradient(180deg, rgba(19, 19, 18, 0.94) 0%, rgba(11, 11, 10, 0.98) 100%);
-  border: 1px solid rgba(243, 238, 229, 0.12);
-  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(22, 19, 18, 0.94) 0%, rgba(11, 10, 10, 0.98) 100%);
+  border: 1px solid rgba(243, 237, 230, 0.08);
+  border-radius: 12px;
   box-shadow:
     0 20px 44px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(243, 238, 229, 0.05);
+    inset 0 1px 0 rgba(243, 237, 230, 0.05);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .lp-beam-copper,
   .lp-beam-ivory,
   .lp-scan-laser {

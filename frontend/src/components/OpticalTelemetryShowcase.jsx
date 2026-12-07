@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Play, Pause, Eye, ArrowRight } from 'lucide-react';
 
@@ -61,20 +61,35 @@ export default function OpticalTelemetryShowcase() {
   const [frameIdx, setFrameIdx] = useState(26);
   const [playing, setPlaying] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(true);
+  const [isVisible, setIsVisible] = useState(true);
+  const sectionRef = useRef(null);
 
   useEffect(() => {
-    if (!playing || typeof window === 'undefined') return undefined;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !isVisible || typeof window === 'undefined') return undefined;
     const prefersReduced =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return undefined;
 
     const timer = window.setInterval(() => {
-      setFrameIdx((prev) => (prev + 1) % FRAME_COUNT);
+      if (!document.hidden) {
+        setFrameIdx((prev) => (prev + 1) % FRAME_COUNT);
+      }
     }, 260);
 
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [playing, isVisible]);
 
   const telemetry = useMemo(() => computeSignalsForFrame(frameIdx), [frameIdx]);
 
@@ -85,8 +100,9 @@ export default function OpticalTelemetryShowcase() {
 
   return (
     <section
+      ref={sectionRef}
       id="optical-telemetry"
-      className="bg-[#080808] py-20 border-b border-[#F3EEE5]/[0.08]"
+      className="bg-[#0B0A0A] py-20 border-b border-[#F3EDE6]/[0.08]"
     >
       <div className="lp-container space-y-8">
         {/* Section Heading */}
@@ -274,7 +290,7 @@ export default function OpticalTelemetryShowcase() {
                         strokeLinecap="round"
                         strokeDasharray={circumference}
                         strokeDashoffset={dashOffset}
-                        style={{ transition: 'stroke-dashoffset 0.25s ease, stroke 0.25s ease' }}
+                        style={{ transition: 'stroke-dashoffset 0.24s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.24s ease' }}
                       />
                     </svg>
                     <span className="absolute font-mono text-lg font-semibold text-[#F3EEE5] tabular-nums">
@@ -320,9 +336,9 @@ export default function OpticalTelemetryShowcase() {
                         <div className="flex-1">
                           <div className="h-2 rounded-full bg-[#1C1B1A] overflow-hidden border border-[#F3EEE5]/[0.06]">
                             <div
-                              className="h-full rounded-full transition-all duration-200"
+                              className="w-full h-full rounded-full origin-left will-change-transform transition-transform duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
                               style={{
-                                width: `${bar.value}%`,
+                                transform: `scaleX(${Math.max(0, Math.min(1, bar.value / 100))})`,
                                 background:
                                   bar.tone === 'copper'
                                     ? 'linear-gradient(90deg, #C97F62 0%, #E7B49A 100%)'
@@ -424,7 +440,7 @@ export default function OpticalTelemetryShowcase() {
                 {/* Active Scrubber Playhead */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 z-20 w-[1.5px] bg-[#F3EEE5] transition-all duration-150"
+                  className="pointer-events-none absolute inset-y-0 z-20 w-[1.5px] bg-[#F3EEE5] transition-[left] duration-[240ms] ease-linear"
                   style={{ left: `${((frameIdx + 0.5) / FRAME_COUNT) * 100}%` }}
                 >
                   <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 bg-[#F3EEE5]" />
