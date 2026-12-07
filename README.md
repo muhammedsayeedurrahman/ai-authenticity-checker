@@ -518,35 +518,44 @@ DATABASE_URL=sqlite+aiosqlite:///proofyx_history.db
 
 ## 🧪 Testing & Quality Assurance
 
-ProofyX provides a complete testing suite covering unit tests, API routing, models, and integration tests:
+ProofyX includes automated backend and frontend checks enforced in GitHub Actions CI:
 
 ```bash
-# Run full pytest suite
+# Backend: unit/API tests & coverage
 pytest tests/ -v
-
-# Run with test coverage report
 pytest --cov=core --cov=api tests/
 
-# Code quality check with Ruff
+# Backend: lint & format with Ruff
 ruff check .
-
-# Format code
 ruff format .
+
+# Frontend: ESLint, Vitest & code-split Vite production build
+npm --prefix frontend run lint
+npm --prefix frontend run test:run
+npm --prefix frontend run build
 ```
 
 ---
 
 ## 🔒 Security, Rate Limiting & Deployment
 
+- **Vulnerability Disclosure & Privacy**: See [SECURITY.md](SECURITY.md) for responsible disclosure guidelines and our zero-disk media retention architecture.
 - **Defense in Depth**: Integrated HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`).
 - **Rate Limiting**: Backed by SlowAPI to prevent denial-of-service abuse on compute-intensive ML endpoints.
 - **Sandboxed Execution**: Sanitized file parsing routines protect against ZIP bomb attacks, malformed PDF scripts, and image decompression exploits.
+- **Optimized Frontend Delivery**: Vite 6 vendor code-splitting separates React, Framer Motion, GSAP, Recharts, and icon bundles for fast initial page loads.
 - **Production Deployment**: Compatible with Docker, Kubernetes, Hugging Face Spaces (Docker SDK), Vercel (frontend), and traditional cloud instances (AWS EC2, GCP Compute Engine, RunPod).
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) before opening a Pull Request, and use the issue templates under `.github/ISSUE_TEMPLATE/` for bug reports or feature proposals.
 
 ---
 
 ## 📄 License & Attribution
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 Created and maintained by the ProofyX Engineering Team. For licensing inquiries, commercial deployment, or enterprise partnerships, please open an issue or reach out through project support channels.
