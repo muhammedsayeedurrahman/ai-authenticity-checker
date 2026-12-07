@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -30,7 +30,6 @@ export default function ForensicCoreVideo({
   const stageRef = useRef(null);
   const beamGroupRef = useRef(null);
   const sheenRef = useRef(null);
-  const [loopFading, setLoopFading] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -57,25 +56,16 @@ export default function ForensicCoreVideo({
       if (typeof video.play === 'function') {
         const playPromise = video.play();
         if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {});
+          playPromise.catch(() => { });
         }
       }
     };
 
-    let duration = 0;
     const onLoadedMetadata = () => {
-      duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
       tryPlay();
     };
 
-    const onTimeUpdate = () => {
-      if (!duration) return;
-      const remaining = duration - video.currentTime;
-      setLoopFading(remaining <= 0.35);
-    };
-
     video.addEventListener('loadedmetadata', onLoadedMetadata);
-    video.addEventListener('timeupdate', onTimeUpdate);
 
     if (video.readyState >= 1) {
       onLoadedMetadata();
@@ -99,14 +89,14 @@ export default function ForensicCoreVideo({
       lastFrameMs = now;
 
       const targetP = clamp01(progressRef?.current ?? 0);
-      const alpha = 1 - Math.exp(-dt * 7.5);
+      const alpha = 1 - Math.exp(-dt * 5.5);
       lerpedProgress += (targetP - lerpedProgress) * alpha;
 
       const stageEl = stageRef.current;
       if (stageEl) {
-        const dollyScale = 1.03 + Math.sin(lerpedProgress * Math.PI) * 0.055;
-        const panX = (lerpedProgress - 0.5) * -2.2;
-        const panY = (0.5 - lerpedProgress) * 1.6;
+        const dollyScale = 1.04 + Math.sin(lerpedProgress * Math.PI) * 0.05;
+        const panX = 4.5 + (lerpedProgress - 0.5) * -2.0;
+        const panY = (0.5 - lerpedProgress) * 1.4;
         stageEl.style.transform = `translate3d(${panX.toFixed(2)}%, ${panY.toFixed(2)}%, 0) scale(${dollyScale.toFixed(4)})`;
       }
 
@@ -131,23 +121,23 @@ export default function ForensicCoreVideo({
     return () => {
       cancelAnimationFrame(rafId);
       video.removeEventListener('loadedmetadata', onLoadedMetadata);
-      video.removeEventListener('timeupdate', onTimeUpdate);
     };
   }, [progressRef]);
 
   const wrapperClass = background
-    ? 'absolute inset-0 w-full h-full bg-[#080808] overflow-hidden select-none pointer-events-none'
-    : 'relative w-full aspect-video bg-[#080808] overflow-hidden select-none';
+    ? 'absolute inset-0 w-full h-full bg-[#0B0A0A] overflow-hidden select-none pointer-events-none'
+    : 'relative w-full aspect-video bg-[#0B0A0A] overflow-hidden select-none';
 
   return (
     <div className={wrapperClass} aria-hidden={background ? 'true' : undefined}>
-      {/* Looping 1080p 3D Forensic Core graded to Matte Obsidian Carbon */}
+      {/* Looping 1080p 3D Forensic Core graded to Matte Obsidian */}
       <div
         ref={stageRef}
         className="w-full h-full will-change-transform"
         style={{
-          transformOrigin: '62% 50%',
-          filter: 'saturate(0.72) sepia(0.16) contrast(1.16) brightness(0.76)',
+          transform: background ? 'translate3d(4.5%, 0%, 0) scale(1.04)' : undefined,
+          transformOrigin: '68% 50%',
+          filter: 'saturate(0.75) sepia(0.14) contrast(1.14) brightness(0.80)',
         }}
       >
         <video
@@ -159,12 +149,24 @@ export default function ForensicCoreVideo({
           muted
           playsInline
           preload="auto"
-          className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
-            loopFading ? 'opacity-80' : 'opacity-100'
-          }`}
+          className="w-full h-full object-cover object-center lg:object-[64%_50%]"
           aria-label="ProofyX 3D Forensic Evidence Core looping background"
         />
       </div>
+
+      {/* Soft ambient burnished rose-copper glows (top-right & subtle bottom-left) */}
+      {background && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle 540px at 84% 16%, rgba(212, 132, 106, 0.14) 0%, transparent 72%), radial-gradient(circle 420px at 14% 88%, rgba(212, 132, 106, 0.08) 0%, transparent 72%)',
+            }}
+          />
+        </>
+      )}
 
       {/* Volumetric Rose-Copper & Champagne-Ivory Prism Refraction Beams */}
       <div
@@ -224,14 +226,14 @@ export default function ForensicCoreVideo({
         }}
       />
 
-      {/* Obsidian Carbon Readability & Edge-Blending Vignette */}
+      {/* Protective Left-Side Matte Obsidian Radial Vignette & Edge Blending */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background: background
-            ? 'linear-gradient(90deg, rgba(8,8,8,0.92) 0%, rgba(8,8,8,0.74) 38%, rgba(8,8,8,0.24) 68%, rgba(8,8,8,0.58) 100%)'
-            : 'radial-gradient(ellipse 82% 82% at 50% 50%, transparent 52%, #080808 100%)',
+            ? 'radial-gradient(ellipse 68% 88% at 22% 52%, rgba(11, 10, 10, 0.88) 0%, rgba(11, 10, 10, 0.72) 48%, transparent 82%), linear-gradient(90deg, rgba(11, 10, 10, 0.88) 0%, rgba(11, 10, 10, 0.62) 34%, transparent 64%, rgba(11, 10, 10, 0.42) 100%)'
+            : 'radial-gradient(ellipse 82% 82% at 50% 50%, transparent 52%, #0B0A0A 100%)',
         }}
       />
       {background && (
@@ -240,7 +242,7 @@ export default function ForensicCoreVideo({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(8,8,8,0.76) 0%, rgba(8,8,8,0.08) 22%, rgba(8,8,8,0.12) 76%, rgba(8,8,8,0.96) 100%)',
+              'linear-gradient(180deg, rgba(11, 10, 10, 0.72) 0%, transparent 20%, transparent 78%, rgba(11, 10, 10, 0.98) 100%)',
           }}
         />
       )}

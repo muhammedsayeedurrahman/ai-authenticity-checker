@@ -105,11 +105,11 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ${{ vars.GHCR_IMAGE || format('ghcr.io/{0}', github.repository) }}
           tags: |
             type=ref,event=branch
             type=ref,event=pr
-            type=sha,prefix={{branch}}-
+            type=sha,prefix={{branch}}-,enable=${{ github.event_name != 'pull_request' }}
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,format=long
       - name: Build and push Docker image
@@ -130,7 +130,8 @@ jobs:
           output: 'trivy-results.sarif'
       - name: Upload Trivy scan results
         uses: github/codeql-action/upload-sarif@v4
-        if: always() && github.event_name != 'pull_request'
+        if: success() && github.event_name != 'pull_request'
+        continue-on-error: true
         with:
           sarif_file: 'trivy-results.sarif'
 
@@ -146,7 +147,7 @@ jobs:
       - name: Deploy to staging
         run: |
           echo "🚀 Deploying to staging environment"
-          echo "Image: ghcr.io/${{ github.repository }}:main-${{ github.sha }}"
+          echo "Image: ${{ vars.GHCR_IMAGE || format('ghcr.io/{0}', github.repository) }}:main-${{ github.sha }}"
           # Add your deployment commands here:
           # - SSH to staging server
           # - Pull new image
@@ -166,7 +167,7 @@ jobs:
       - name: Deploy to production
         run: |
           echo "🚀 Deploying to production environment"
-          echo "Image: ghcr.io/${{ github.repository }}:${{ github.ref_name }}"
+          echo "Image: ${{ vars.GHCR_IMAGE || format('ghcr.io/{0}', github.repository) }}:${{ github.ref_name }}"
           echo "⚠️  Production deployment requires manual approval"
           # Add your deployment commands here:
           # - SSH to production server
