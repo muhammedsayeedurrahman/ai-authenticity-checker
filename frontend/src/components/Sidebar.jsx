@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Scale,
   LogOut,
+  Bot,
 } from 'lucide-react';
 import useForensicStore from '../store/useForensicStore';
 import useAuthStore from '../store/useAuthStore';
@@ -60,6 +61,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/compliance', icon: ShieldCheck, label: 'Compliance' },
       { to: '/system',     icon: Activity,    label: 'System Status' },
+      { to: 'https://huggingface.co/spaces/abr-6024/proofyx-hr-bot', icon: Bot, label: 'HR bot', external: true },
     ],
   },
 ];
@@ -79,7 +81,26 @@ function SidebarLabel({ showLabel, children }) {
   );
 }
 
-function SidebarLink({ to, exact, icon: Icon, label, onClick, showLabel }) {
+function SidebarLink({ to, exact, external, icon: Icon, label, onClick, showLabel }) {
+  if (external) {
+    return (
+      <a
+        href={to}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={label}
+        className={`nav-item w-full group ${showLabel ? '' : 'justify-center gap-0 px-0'}`}
+        onClick={onClick}
+      >
+        <Icon
+          size={17}
+          className="flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-translate-y-0.5"
+        />
+        <SidebarLabel showLabel={showLabel}>{label}</SidebarLabel>
+      </a>
+    );
+  }
+
   return (
     <NavLink
       to={to}
