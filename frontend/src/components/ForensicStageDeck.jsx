@@ -165,9 +165,6 @@ export default function ForensicStageDeck({ scenes, activeScene, onSelectScene }
         {/* Section Heading + Prev/Next Step Controls */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-2xl space-y-2.5">
-            <p className="lp-font-mono text-[11px] uppercase tracking-[0.18em] text-[#D4846A]">
-              Inside the Forensic Core · 06-Stage Pipeline
-            </p>
             <h2 className="lp-font-ui text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#F3EDE6]">
               From raw upload to sealed, court-structured intelligence.
             </h2>
@@ -181,7 +178,7 @@ export default function ForensicStageDeck({ scenes, activeScene, onSelectScene }
               type="button"
               onClick={goPrev}
               aria-label="Previous pipeline stage"
-              className="w-9 h-9 rounded-full lp-smoked-glass hover:border-[#D4846A]/60 text-[#F3EDE6] flex items-center justify-center transition-colors"
+              className="w-11 h-11 md:w-9 md:h-9 rounded-full lp-smoked-glass hover:border-[#D4846A]/60 text-[#F3EDE6] flex items-center justify-center transition-colors"
             >
               <ChevronLeft size={16} />
             </button>
@@ -192,7 +189,7 @@ export default function ForensicStageDeck({ scenes, activeScene, onSelectScene }
               type="button"
               onClick={goNext}
               aria-label="Next pipeline stage"
-              className="w-9 h-9 rounded-full lp-smoked-glass hover:border-[#D4846A]/60 text-[#F3EDE6] flex items-center justify-center transition-colors"
+              className="w-11 h-11 md:w-9 md:h-9 rounded-full lp-smoked-glass hover:border-[#D4846A]/60 text-[#F3EDE6] flex items-center justify-center transition-colors"
             >
               <ChevronRight size={16} />
             </button>
@@ -245,7 +242,7 @@ export default function ForensicStageDeck({ scenes, activeScene, onSelectScene }
                     </span>
                     <div className="min-w-0">
                       <span
-                        className={`block lp-font-mono text-[10px] tracking-[0.14em] uppercase transition-colors duration-300 ${
+                        className={`block lp-font-mono text-[11px] tracking-[0.14em] uppercase transition-colors duration-300 ${
                           isSelected ? 'text-[#D4846A]' : 'text-[#9B938C]'
                         }`}
                       >
@@ -307,7 +304,7 @@ export default function ForensicStageDeck({ scenes, activeScene, onSelectScene }
                           <ActiveIcon size={18} />
                         </span>
                         <div>
-                          <p className="lp-font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#D4846A]">
+                          <p className="lp-font-mono text-[11px] uppercase tracking-[0.18em] text-[#D4846A]">
                             {active.label}
                           </p>
                           <h3 className="lp-font-ui text-2xl sm:text-[28px] font-semibold tracking-[-0.02em] text-[#F3EDE6]">
@@ -358,7 +355,7 @@ export default function ForensicStageDeck({ scenes, activeScene, onSelectScene }
 
                   {/* Card Footer: Brand Stamp + Interactive Dot Stepper */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#F3EDE6]/[0.08]">
-                    <span className="lp-font-mono text-[10.5px] tracking-[0.18em] uppercase text-[#D4846A]">
+                    <span className="lp-font-mono text-[11px] tracking-[0.18em] uppercase text-[#D4846A]">
                       PROOFYX CORE™ · STAGE TELEMETRY
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -370,7 +367,7 @@ export default function ForensicStageDeck({ scenes, activeScene, onSelectScene }
                             type="button"
                             onClick={() => onSelectScene(idx)}
                             aria-label={`Select Stage ${scene.num}: ${scene.title}`}
-                            className={`h-1.5 rounded-full transition-all duration-300 ease-out ${
+                            className={`relative h-1.5 rounded-full transition-all duration-300 ease-out before:absolute before:content-[''] before:-inset-x-2 before:-inset-y-3 ${
                               dotActive ? 'w-7 bg-[#D4846A]' : 'w-2 bg-[#F3EDE6]/20 hover:bg-[#D4846A]/60'
                             }`}
                           />

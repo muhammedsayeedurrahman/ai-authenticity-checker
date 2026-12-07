@@ -14,7 +14,6 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.105.4",
     "axios": "^1.15.0",
-    "clsx": "^2.1.1",
     "framer-motion": "^12.38.0",
     "gsap": "^3.15.1",
     "lucide-react": "^1.8.0",
@@ -22,7 +21,6 @@
     "react-dom": "^19.2.4",
     "react-router-dom": "^7.14.1",
     "recharts": "^3.8.1",
-    "tailwind-merge": "^3.5.0",
     "three": "^0.187.0",
     "zustand": "^5.0.12"
   },

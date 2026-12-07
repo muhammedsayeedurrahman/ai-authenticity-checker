@@ -28,6 +28,7 @@ import CybercrimeRiskAdvisory from '../components/CybercrimeRiskAdvisory';
 import ComplianceLabelBadge from '../components/ComplianceLabelBadge';
 import SnakeLoader from '../components/SnakeLoader';
 import useForensicStore from '../store/useForensicStore';
+import useScanStep from '../hooks/useScanStep';
 import { isFileAccepted } from '../utils/format';
 import { getRiskColorRaw, getRiskLevel } from '../utils/risk';
 
@@ -50,7 +51,6 @@ export default function AudioAnalysis() {
   const [audioMeta, setAudioMeta] = useState(null);
   const [waveformPeaks, setWaveformPeaks] = useState([]);
   const [, setIsDecodingAudio] = useState(false);
-  const [scanStepIndex, setScanStepIndex] = useState(0);
 
   const fileInputRef = useRef(null);
   const audioElementRef = useRef(null);
@@ -65,6 +65,7 @@ export default function AudioAnalysis() {
   } = useForensicStore();
 
   const { isAnalyzing, results, error } = audioAnalysis;
+  const scanStepIndex = useScanStep(isAnalyzing, AUDIO_SCAN_STEPS.length, 1800);
 
   const handleLoadFile = useCallback(async (selectedFile) => {
     if (!selectedFile) {
@@ -138,17 +139,6 @@ export default function AudioAnalysis() {
       if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isAnalyzing) {
-      setScanStepIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setScanStepIndex((prev) => (prev + 1) % AUDIO_SCAN_STEPS.length);
-    }, 1800);
-    return () => clearInterval(interval);
-  }, [isAnalyzing]);
 
   const togglePlay = () => {
     if (!audioElementRef.current) return;
@@ -275,7 +265,7 @@ export default function AudioAnalysis() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-text-1 truncate">{audioMeta?.name}</p>
-                        <p className="text-[10px] text-text-2 font-mono">{formatTime(duration)} audio clip</p>
+                        <p className="text-[11px] text-text-2 font-mono">{formatTime(duration)} audio clip</p>
                       </div>
                     </div>
                     <button
@@ -426,7 +416,7 @@ export default function AudioAnalysis() {
                 <Activity size={15} className="text-accent" />
                 <span className="label-tag">Diagnostic Parameters</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-cyan-700 bg-cyan-100 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-mono font-bold text-cyan-700 bg-cyan-100 px-2 py-0.5 rounded-full">
                 VOCODER SPECTRAL
               </span>
             </div>
@@ -463,7 +453,7 @@ export default function AudioAnalysis() {
                       <Sparkles size={13} className="animate-spin text-accent" />
                       {AUDIO_SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[11px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -552,9 +542,9 @@ export default function AudioAnalysis() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="label-tag text-[10px]">Acoustic Classification</span>
+                    <span className="label-tag text-[11px]">Acoustic Classification</span>
                     <span
-                      className="text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                      className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
                       style={{
                         color: getRiskColorRaw(results.risk_percent || 0),
                         backgroundColor: `${getRiskColorRaw(results.risk_percent || 0)}15`,
@@ -599,7 +589,7 @@ export default function AudioAnalysis() {
                     <span className="text-xs font-bold text-text-1 uppercase tracking-wider">
                       Synthetic Voice Risk
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[11px] font-mono font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full">
                       AI PROBABILITY
                     </span>
                   </div>
@@ -622,7 +612,7 @@ export default function AudioAnalysis() {
                     <span className="text-xs font-bold text-text-1 uppercase tracking-wider">
                       Human Biometrics
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
                       AUTHENTICITY
                     </span>
                   </div>
@@ -644,19 +634,19 @@ export default function AudioAnalysis() {
               {/* Manipulation Profile & Audio Metrics */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="card p-4">
-                  <span className="label-tag text-[10px] block mb-1">Detected Profile</span>
+                  <span className="label-tag text-[11px] block mb-1">Detected Profile</span>
                   <p className="text-sm font-bold text-text-1">
                     {results.manipulation_type || 'Natural Human Speech'}
                   </p>
                 </div>
                 <div className="card p-4">
-                  <span className="label-tag text-[10px] block mb-1">Duration</span>
+                  <span className="label-tag text-[11px] block mb-1">Duration</span>
                   <p className="text-sm font-bold font-mono text-accent">
                     {results.duration_sec ? `${results.duration_sec.toFixed(1)}s` : `${formatTime(duration)}`}
                   </p>
                 </div>
                 <div className="card p-4">
-                  <span className="label-tag text-[10px] block mb-1">Segments Inspected</span>
+                  <span className="label-tag text-[11px] block mb-1">Segments Inspected</span>
                   <p className="text-sm font-bold font-mono text-text-1">
                     {results.segments_analyzed || Math.ceil(duration / 2) || 1}
                   </p>

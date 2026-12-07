@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { fadeUp } from '../utils/animations';
 import useForensicStore from '../store/useForensicStore';
+import useScanStep from '../hooks/useScanStep';
 import PageHeader from '../components/PageHeader';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ComplaintModal from '../components/ComplaintModal';
@@ -66,7 +67,6 @@ export default function ImageAnalysis() {
   const [complaintOpen, setComplaintOpen] = useState(false);
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [fileMeta, setFileMeta] = useState(null);
-  const [scanStepIndex, setScanStepIndex] = useState(0);
   const [showGradCam, setShowGradCam] = useState(true);
 
   const fileInputRef = useRef(null);
@@ -82,6 +82,7 @@ export default function ImageAnalysis() {
   } = useForensicStore();
 
   const { isAnalyzing, results, error } = imageAnalysis;
+  const scanStepIndex = useScanStep(isAnalyzing, SCAN_STEPS.length, 1800);
   const fastModeAvailable = systemStatus?.corefakenet_available;
   const reverseSearchAvailable = systemStatus?.reverse_search_available;
 
@@ -129,17 +130,6 @@ export default function ImageAnalysis() {
       if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isAnalyzing) {
-      setScanStepIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setScanStepIndex((prev) => (prev + 1) % SCAN_STEPS.length);
-    }, 1800);
-    return () => clearInterval(interval);
-  }, [isAnalyzing]);
 
   const handleAnalyze = () => {
     if (file && !isAnalyzing) {
@@ -310,7 +300,7 @@ export default function ImageAnalysis() {
                 <Cpu size={15} className="text-accent" />
                 <span className="label-tag">Inspection Pipeline</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-accent bg-accent-dim px-2.5 py-0.5 rounded-full">
+              <span className="text-[11px] font-mono font-bold text-accent bg-accent-dim px-2.5 py-0.5 rounded-full">
                 MULTI-MODEL ENSEMBLE
               </span>
             </div>
@@ -355,9 +345,9 @@ export default function ImageAnalysis() {
                           {opt.label}
                         </span>
                         <span
-                          className={`text-[9px] font-mono px-2 py-0.5 rounded-full font-bold tracking-wider ${
+                          className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold tracking-wider ${
                             selected
-                              ? 'bg-accent text-white'
+                              ? 'bg-accent text-[color:var(--bg-void)]'
                               : 'bg-accent-dim text-accent'
                           }`}
                         >
@@ -419,7 +409,7 @@ export default function ImageAnalysis() {
                       <Sparkles size={13} className="animate-spin text-accent" />
                       {SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[11px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -524,9 +514,9 @@ export default function ImageAnalysis() {
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="label-tag text-[10px]">Classification Verdict</span>
+                      <span className="label-tag text-[11px]">Classification Verdict</span>
                       <span
-                        className="text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                        className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
                         style={{
                           color: getRiskColorRaw(results.risk_percent),
                           backgroundColor: `${getRiskColorRaw(results.risk_percent)}15`,
@@ -573,7 +563,7 @@ export default function ImageAnalysis() {
                 <div className="card p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 text-text-3 mb-2">
                     <Cpu size={14} className="text-accent" />
-                    <span className="label-tag text-[10px]">{isFastMode ? 'Model Verdict' : 'Model Consensus'}</span>
+                    <span className="label-tag text-[11px]">{isFastMode ? 'Model Verdict' : 'Model Consensus'}</span>
                   </div>
                   <div>
                     <div className="text-2xl font-black font-display text-text-1">
@@ -594,7 +584,7 @@ export default function ImageAnalysis() {
                 <div className="card p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 text-text-3 mb-2">
                     <Sliders size={14} className="text-accent" />
-                    <span className="label-tag text-[10px]">Telemetry</span>
+                    <span className="label-tag text-[11px]">Telemetry</span>
                   </div>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between">

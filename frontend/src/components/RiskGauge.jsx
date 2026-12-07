@@ -85,7 +85,7 @@ export default function RiskGauge({
           </div>
 
           {label && (
-            <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-text-3 mt-1.5 truncate max-w-[116px]">
+            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-text-3 mt-1.5 truncate max-w-[116px]">
               {label}
             </span>
           )}

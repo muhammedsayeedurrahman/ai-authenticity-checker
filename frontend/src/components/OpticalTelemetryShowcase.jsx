@@ -108,9 +108,6 @@ export default function OpticalTelemetryShowcase() {
         {/* Section Heading */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-2xl space-y-2.5">
-            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#D89A7B]">
-              Optical Telemetry Console · Interactive Preview
-            </p>
             <h2 className="lp-font-ui text-3xl sm:text-4xl font-semibold tracking-tight text-[#F3EEE5]">
               Inspect every frame, frequency band, and neural signal.
             </h2>
@@ -136,7 +133,7 @@ export default function OpticalTelemetryShowcase() {
               <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#7D776F]">
                 AI FORENSICS
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#1A1918] border border-[#F3EEE5]/10 text-[#A39E95]">
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#1A1918] border border-[#F3EEE5]/10 text-[#A39E95]">
                 Illustrative Telemetry
               </span>
             </div>
@@ -145,7 +142,7 @@ export default function OpticalTelemetryShowcase() {
               <button
                 type="button"
                 onClick={() => setShowHeatmap((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-[10.5px] transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 md:px-2.5 md:py-1 rounded border text-[11px] transition-colors ${
                   showHeatmap
                     ? 'bg-[#D89A7B]/15 border-[#D89A7B]/50 text-[#F3EEE5]'
                     : 'bg-[#141413] border-[#F3EEE5]/12 text-[#9E9990] hover:text-[#F3EEE5]'
@@ -158,7 +155,7 @@ export default function OpticalTelemetryShowcase() {
               <button
                 type="button"
                 onClick={() => setPlaying((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#141413] border border-[#F3EEE5]/12 hover:border-[#D89A7B]/50 text-[#F3EEE5] text-[10.5px] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 md:px-2.5 md:py-1 rounded bg-[#141413] border border-[#F3EEE5]/12 hover:border-[#D89A7B]/50 text-[#F3EEE5] text-[11px] transition-colors"
                 aria-label={playing ? 'Pause telemetry scrub' : 'Play telemetry scrub'}
               >
                 {playing ? <Pause size={12} /> : <Play size={12} />}
@@ -175,7 +172,7 @@ export default function OpticalTelemetryShowcase() {
           <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Left: OPTICAL SCANNER Viewport */}
             <div className="lg:col-span-7 rounded-lg border border-[#F3EEE5]/[0.1] bg-[#090908] flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#F3EEE5]/[0.08] text-[10px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
+              <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#F3EEE5]/[0.08] text-[11px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
                 <span>OPTICAL SCANNER</span>
                 <span className="text-[#D89A7B]">TELEMETRY ···</span>
               </div>
@@ -235,25 +232,25 @@ export default function OpticalTelemetryShowcase() {
                 </div>
 
                 {/* Telemetry Callout Labels */}
-                <div className="hidden sm:flex flex-col gap-5 absolute left-4 top-1/2 -translate-y-1/2 text-[9.5px] font-mono text-[#A39E95] z-10">
+                <div className="hidden sm:flex flex-col gap-5 absolute left-4 top-1/2 -translate-y-1/2 text-[11px] font-mono text-[#A39E95] z-10">
                   <div>
                     <div className="text-[#D89A7B]">ROI_SPATIAL</div>
-                    <div className="text-[#6F6A63]">FFT · RESIDUAL</div>
+                    <div className="text-[#8C877F]">FFT · RESIDUAL</div>
                   </div>
                   <div>
                     <div className="text-[#F3EEE5]">HASH LOCK</div>
-                    <div className="text-[#6F6A63]">SHA-256</div>
+                    <div className="text-[#8C877F]">SHA-256</div>
                   </div>
                 </div>
 
-                <div className="hidden sm:flex flex-col gap-5 absolute right-4 top-1/2 -translate-y-1/2 text-right text-[9.5px] font-mono text-[#A39E95] z-10">
+                <div className="hidden sm:flex flex-col gap-5 absolute right-4 top-1/2 -translate-y-1/2 text-right text-[11px] font-mono text-[#A39E95] z-10">
                   <div>
                     <div className="text-[#D89A7B]">OPTICAL ZOOM</div>
-                    <div className="text-[#6F6A63]">1080P NATIVE</div>
+                    <div className="text-[#8C877F]">1080P NATIVE</div>
                   </div>
                   <div>
                     <div className="text-[#F3EEE5]">DELTA SCAN</div>
-                    <div className="text-[#6F6A63]">{telemetry.critical ? 'SPIKE' : 'NOMINAL'}</div>
+                    <div className="text-[#8C877F]">{telemetry.critical ? 'SPIKE' : 'NOMINAL'}</div>
                   </div>
                 </div>
               </div>
@@ -263,9 +260,9 @@ export default function OpticalTelemetryShowcase() {
             <div className="lg:col-span-5 flex flex-col gap-4">
               {/* Top Right: TRUST SCORE Panel */}
               <div className="rounded-lg border border-[#F3EEE5]/[0.1] bg-[#0E0E0D] p-4 space-y-3">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
+                <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
                   <span>TRUST SCORE</span>
-                  <span className="text-[#6F6A63]">···</span>
+                  <span className="text-[#8C877F]">···</span>
                 </div>
 
                 <div className="flex items-center gap-4">
@@ -323,7 +320,7 @@ export default function OpticalTelemetryShowcase() {
 
               {/* Bottom Right: NEURAL SIGNAL BARS */}
               <div className="flex-1 rounded-lg border border-[#F3EEE5]/[0.1] bg-[#0E0E0D] p-4 flex flex-col justify-between gap-4">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
+                <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
                   <span>NEURAL SIGNAL BARS</span>
                   <span className="text-[#D89A7B]">TELEMETRY ···</span>
                 </div>
@@ -357,17 +354,17 @@ export default function OpticalTelemetryShowcase() {
                   ))}
                 </div>
 
-                <div className="pt-2.5 border-t border-[#F3EEE5]/[0.08] grid grid-cols-3 gap-2 text-[10px] font-mono">
+                <div className="pt-2.5 border-t border-[#F3EEE5]/[0.08] grid grid-cols-3 gap-2 text-[11px] font-mono">
                   <div>
-                    <div className="text-[#6F6A63]">PIPELINE</div>
+                    <div className="text-[#8C877F]">PIPELINE</div>
                     <div className="text-[#F3EEE5]">MULTIMODAL</div>
                   </div>
                   <div>
-                    <div className="text-[#6F6A63]">DIGEST</div>
+                    <div className="text-[#8C877F]">DIGEST</div>
                     <div className="text-[#F3EEE5]">SHA-256</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[#6F6A63]">RETENTION</div>
+                    <div className="text-[#8C877F]">RETENTION</div>
                     <div className="text-[#D89A7B]">ZERO DISK</div>
                   </div>
                 </div>
@@ -378,14 +375,14 @@ export default function OpticalTelemetryShowcase() {
           {/* Bottom Full-Width: FRAME TIMELINE SCRUBBER */}
           <div className="px-4 pb-4">
             <div className="rounded-lg border border-[#F3EEE5]/[0.1] bg-[#0B0B0A] p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
+              <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
                 <span>FRAME TIMELINE SCRUBBER</span>
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 text-[#D45B54]">
                     <span className="w-2 h-2 rounded-sm bg-[#8F2D2D] border border-[#D45B54]/60" />
                     critical window
                   </span>
-                  <span className="hidden sm:inline text-[#6F6A63]">Click any frame to inspect</span>
+                  <span className="hidden sm:inline text-[#8C877F]">Click any frame to inspect</span>
                 </div>
               </div>
 
@@ -401,7 +398,7 @@ export default function OpticalTelemetryShowcase() {
                       className="pointer-events-none absolute inset-y-0 bg-[#8F2D2D]/30 border-x border-[#D45B54]/35"
                       style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                     >
-                      <span className="absolute top-0.5 left-1 text-[8.5px] font-mono uppercase text-[#E58A84]">
+                      <span className="absolute top-0.5 left-1 text-[11px] font-mono uppercase text-[#E58A84]">
                         critical
                       </span>
                     </div>
@@ -447,7 +444,7 @@ export default function OpticalTelemetryShowcase() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-[9.5px] font-mono text-[#6F6A63] pt-1 border-t border-[#F3EEE5]/[0.06] tabular-nums">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#8C877F] pt-1 border-t border-[#F3EEE5]/[0.06] tabular-nums">
                 <span>00:00:00</span>
                 <span>00:02:15</span>
                 <span>00:04:30</span>

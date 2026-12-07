@@ -32,14 +32,6 @@ export function formatShortDateTime(timestamp) {
   }
 }
 
-/** File size in human-readable form. */
-export function formatFileSize(bytes) {
-  if (!bytes) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 /** Accepted file extensions per media type. */
 export const ACCEPTED_EXTENSIONS = {
   image: ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tiff'],

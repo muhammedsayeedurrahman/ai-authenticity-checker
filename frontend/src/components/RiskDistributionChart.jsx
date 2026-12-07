@@ -70,7 +70,7 @@ export default function RiskDistributionChart({ counts, total, sampleSize = null
               <span className="font-mono text-xl font-semibold text-text-1 leading-none">
                 <AnimatedNumber value={displayTotal} />
               </span>
-              <span className="text-[10px] font-medium uppercase tracking-wider text-text-3 mt-1">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-text-3 mt-1">
                 Sampled
               </span>
             </div>
@@ -82,7 +82,7 @@ export default function RiskDistributionChart({ counts, total, sampleSize = null
                 key={tier}
                 className="flex flex-col items-center py-1.5 px-1 rounded-md bg-bg-inset border border-border-dim"
               >
-                <span className="flex items-center gap-1 text-[10px] font-medium text-text-3">
+                <span className="flex items-center gap-1 text-[11px] font-medium text-text-3">
                   <span className="w-1.5 h-1.5 rounded-full" style={{ background: TIER_COLORS[tier] }} />
                   {TIER_LABELS[tier]}
                 </span>

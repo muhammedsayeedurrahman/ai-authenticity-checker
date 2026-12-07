@@ -84,7 +84,7 @@ function isSafe(cell, apple, tail, used, length, w) {
  * box itself in. The game ends when it runs out of moves or out of steps.
  * Every call plays a different game.
  */
-export function generateSnakeFrames(width = 7) {
+function generateSnakeFrames(width = 7) {
   const w = Math.max(3, Math.floor(width));
   const n = w * w;
 

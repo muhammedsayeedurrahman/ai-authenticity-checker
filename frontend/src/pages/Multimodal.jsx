@@ -123,7 +123,7 @@ export default function Multimodal() {
                   <Sparkles size={13} className="animate-spin text-accent" />
                   {FUSION_STEPS[scanStepIndex]}
                 </span>
-                <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
+                <span className="text-[11px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
               </div>
               <div className="progress-indeterminate-track" />
             </div>
@@ -172,9 +172,9 @@ export default function Multimodal() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="label-tag text-[10px]">Fusion Classification</span>
+                  <span className="label-tag text-[11px]">Fusion Classification</span>
                   <span
-                    className="text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                    className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
                     style={{
                       color: getRiskColorRaw(results.risk_percent),
                       backgroundColor: `${getRiskColorRaw(results.risk_percent)}15`,
@@ -252,7 +252,7 @@ export default function Multimodal() {
 
               {results.fusion_weights && (
                 <div className="pt-3 border-t border-border-dim">
-                  <p className="label-tag mb-2 text-[10px]">Fusion Weights</p>
+                  <p className="label-tag mb-2 text-[11px]">Fusion Weights</p>
                   <div className="flex flex-wrap gap-2">
                     {Object.entries(results.fusion_weights).map(([mod, w]) => (
                       <span

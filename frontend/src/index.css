@@ -24,7 +24,7 @@
 
   --text-1:           #F3EEE5;
   --text-2:           #A39E95;
-  --text-3:           #6F6A63;
+  --text-3:           #8C877F;
 
   --risk-clear:       #5FA382;
   --risk-clear-dim:   rgba(95, 163, 130, 0.14);
@@ -67,7 +67,7 @@
 
   --text-1:           #0B1220;
   --text-2:           #455061;
-  --text-3:           #6F7988;
+  --text-3:           #5B6573;
 
   --risk-clear:       #2D6A4F;
   --risk-clear-dim:   rgba(45, 106, 79, 0.10);
@@ -320,7 +320,7 @@
 
   /* Section label */
   .label-tag {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;

@@ -30,6 +30,7 @@ import SnakeLoader from '../components/SnakeLoader';
 import FrameTable from '../components/FrameTable';
 import VideoRiskTimeline from '../components/VideoRiskTimeline';
 import useForensicStore from '../store/useForensicStore';
+import useScanStep from '../hooks/useScanStep';
 import { isFileAccepted } from '../utils/format';
 import { getRiskColorRaw, getRiskLevel } from '../utils/risk';
 
@@ -74,7 +75,6 @@ export default function VideoAnalysis() {
   const [videoUrl, setVideoUrl] = useState(null);
   const [fileMeta, setFileMeta] = useState(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const [scanStepIndex, setScanStepIndex] = useState(0);
   const [complaintOpen, setComplaintOpen] = useState(false);
 
   const fileInputRef = useRef(null);
@@ -91,6 +91,7 @@ export default function VideoAnalysis() {
   } = useForensicStore();
 
   const { isAnalyzing, results, error } = videoAnalysis;
+  const scanStepIndex = useScanStep(isAnalyzing, VIDEO_SCAN_STEPS.length, 2200);
   const fastModeAvailable = systemStatus?.corefakenet_available;
 
   const handleLoadFile = useCallback((selectedFile) => {
@@ -130,17 +131,6 @@ export default function VideoAnalysis() {
       if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isAnalyzing) {
-      setScanStepIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setScanStepIndex((prev) => (prev + 1) % VIDEO_SCAN_STEPS.length);
-    }, 2200);
-    return () => clearInterval(interval);
-  }, [isAnalyzing]);
 
   const handleAnalyze = () => {
     if (file && !isAnalyzing) {
@@ -283,7 +273,7 @@ export default function VideoAnalysis() {
                 <Settings2 size={15} className="text-accent" />
                 <span className="label-tag">Temporal Parameters</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
                 TEMPORAL v2.3
               </span>
             </div>
@@ -329,13 +319,13 @@ export default function VideoAnalysis() {
                           {opt.label}
                         </span>
                         <span
-                          className={`text-[9px] font-mono px-2 py-0.5 rounded-full font-bold tracking-wider ${
+                          className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold tracking-wider ${
                             opt.warn
                               ? selected
                                 ? 'bg-amber-500 text-white'
                                 : 'bg-amber-100 text-amber-800'
                               : selected
-                                ? 'bg-accent text-white'
+                                ? 'bg-accent text-[color:var(--bg-void)]'
                                 : 'bg-accent-dim text-accent'
                           }`}
                         >
@@ -373,7 +363,7 @@ export default function VideoAnalysis() {
                       <Sparkles size={13} className="animate-spin text-accent" />
                       {VIDEO_SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[11px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -462,9 +452,9 @@ export default function VideoAnalysis() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="label-tag text-[10px]">Video Forensic Classification</span>
+                    <span className="label-tag text-[11px]">Video Forensic Classification</span>
                     <span
-                      className="text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                      className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
                       style={{
                         color: getRiskColorRaw(results.risk_percent || 0),
                         backgroundColor: `${getRiskColorRaw(results.risk_percent || 0)}15`,
@@ -475,7 +465,7 @@ export default function VideoAnalysis() {
                     </span>
                     {results.fusion_mode && (
                       <span
-                        className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
+                        className={`text-[11px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
                           results.fusion_mode === 'corefakenet_fast'
                             ? 'bg-amber-100 text-amber-800 border-amber-200'
                             : 'bg-accent-dim text-accent border-border-dim'
@@ -532,8 +522,8 @@ export default function VideoAnalysis() {
 
                 <div className="sm:col-span-7 card p-5 flex flex-col justify-between space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="label-tag text-[10px]">Frame Telemetry</span>
-                    <span className="text-[10px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
+                    <span className="label-tag text-[11px]">Frame Telemetry</span>
+                    <span className="text-[11px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
                       {fps} FPS SAMPLING
                     </span>
                   </div>
@@ -543,19 +533,19 @@ export default function VideoAnalysis() {
                       <p className="text-lg font-black font-mono text-text-1">
                         {results.total_frames_analyzed || 0}
                       </p>
-                      <p className="text-[9px] text-text-3 font-bold uppercase tracking-wider mt-0.5">Analyzed</p>
+                      <p className="text-[11px] text-text-3 font-bold uppercase tracking-wider mt-0.5">Analyzed</p>
                     </div>
                     <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-center">
                       <p className="text-lg font-black font-mono text-rose-600">
                         {results.fake_frames || 0}
                       </p>
-                      <p className="text-[9px] text-rose-700 font-bold uppercase tracking-wider mt-0.5">Manipulated</p>
+                      <p className="text-[11px] text-rose-700 font-bold uppercase tracking-wider mt-0.5">Manipulated</p>
                     </div>
                     <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
                       <p className="text-lg font-black font-mono text-emerald-600">
                         {results.real_frames || 0}
                       </p>
-                      <p className="text-[9px] text-emerald-700 font-bold uppercase tracking-wider mt-0.5">Authentic</p>
+                      <p className="text-[11px] text-emerald-700 font-bold uppercase tracking-wider mt-0.5">Authentic</p>
                     </div>
                   </div>
 

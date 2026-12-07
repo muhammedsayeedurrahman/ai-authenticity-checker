@@ -196,7 +196,7 @@ export default function UploadZone({
                 <Check size={12} className="text-risk-clear flex-shrink-0" />
                 {preview.name}
               </span>
-              <span className="font-mono text-accent bg-accent-dim px-1.5 py-0.5 rounded text-[10px]">
+              <span className="font-mono text-accent bg-accent-dim px-1.5 py-0.5 rounded text-[11px]">
                 Video Loaded
               </span>
             </div>
@@ -256,7 +256,7 @@ export default function UploadZone({
               {badges.map((ext) => (
                 <span
                   key={ext}
-                  className="text-[10px] font-medium px-2 py-0.5 rounded font-mono bg-bg-card text-text-2 border border-border-dim"
+                  className="text-[11px] font-medium px-2 py-0.5 rounded font-mono bg-bg-card text-text-2 border border-border-dim"
                 >
                   {ext}
                 </span>

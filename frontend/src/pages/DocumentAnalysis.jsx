@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   FileSearch,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { fadeUp, staggerFadeUp } from '../utils/animations';
 import useForensicStore from '../store/useForensicStore';
+import useScanStep from '../hooks/useScanStep';
 import PageHeader from '../components/PageHeader';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ComplaintModal from '../components/ComplaintModal';
@@ -114,10 +115,10 @@ export default function DocumentAnalysis() {
   const [reverseSearch, setReverseSearch] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [complaintOpen, setComplaintOpen] = useState(false);
-  const [scanStepIndex, setScanStepIndex] = useState(0);
 
   const { systemStatus, documentAnalysis, runDocumentAnalysis, clearAnalysis } = useForensicStore();
   const { isAnalyzing, results, error } = documentAnalysis;
+  const scanStepIndex = useScanStep(isAnalyzing, SCAN_STEPS.length, 1800);
   const reverseSearchAvailable = systemStatus?.reverse_search_available;
 
   const handleLoadFile = useCallback((selectedFile) => {
@@ -138,17 +139,6 @@ export default function DocumentAnalysis() {
       type: selectedFile.type || 'image/jpeg',
     });
   }, []);
-
-  useEffect(() => {
-    if (!isAnalyzing) {
-      setScanStepIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setScanStepIndex((prev) => (prev + 1) % SCAN_STEPS.length);
-    }, 1800);
-    return () => clearInterval(interval);
-  }, [isAnalyzing]);
 
   const handleAnalyze = () => {
     if (file) runDocumentAnalysis(file, idType, idNumber, reverseSearchAvailable && reverseSearch);
@@ -366,7 +356,7 @@ export default function DocumentAnalysis() {
                       <Sparkles size={13} className="animate-spin text-accent" />
                       {SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[11px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -457,9 +447,9 @@ export default function DocumentAnalysis() {
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="label-tag text-[10px]">Document Classification</span>
+                      <span className="label-tag text-[11px]">Document Classification</span>
                       <span
-                        className="text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                        className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
                         style={{
                           color: getRiskColorRaw(results.risk_percent),
                           backgroundColor: `${getRiskColorRaw(results.risk_percent)}15`,
@@ -498,7 +488,7 @@ export default function DocumentAnalysis() {
                 <div className="card p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 text-text-3 mb-2">
                     <Fingerprint size={14} className="text-accent" />
-                    <span className="label-tag text-[10px]">Confidence</span>
+                    <span className="label-tag text-[11px]">Confidence</span>
                   </div>
                   <div>
                     <div className="text-2xl font-black font-display text-text-1">
@@ -513,7 +503,7 @@ export default function DocumentAnalysis() {
                 <div className="card p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 text-text-3 mb-2">
                     <ScanLine size={14} className="text-accent" />
-                    <span className="label-tag text-[10px]">Signals</span>
+                    <span className="label-tag text-[11px]">Signals</span>
                   </div>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between">
