@@ -11,14 +11,19 @@ short_description: Multimodal AI deepfake, manipulation & forensic verification 
 
 # 🛡️ ProofyX — Multimodal AI Authenticity & Deepfake Forensics Platform
 
+[![CI](https://github.com/muhammedsayeedurrahman/ai-authenticity-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/muhammedsayeedurrahman/ai-authenticity-checker/actions/workflows/ci.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18.x-61DAFB.svg?style=flat&logo=react)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-5.x-646CFF.svg?style=flat&logo=vite)](https://vitejs.dev)
+[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF.svg?style=flat&logo=vite)](https://vitejs.dev)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C.svg?style=flat&logo=pytorch)](https://pytorch.org)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB.svg?style=flat&logo=python)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **ProofyX** is an enterprise-grade multimodal artificial intelligence platform engineered to detect synthetic media, manipulated imagery, deepfake videos, cloned or synthesized speech, forged documents, and AI-generated text. It provides end-to-end explainability via Grad-CAM saliency heatmaps, forensic ELA (Error Level Analysis), frequency-domain spectral inspection, and automated legal cybercrime complaint generation with court-admissible evidence documentation.
+<p align="center">
+  <img src="frontend/public/forensic-core-poster.jpg" alt="ProofyX 3D Forensic Evidence Core" width="100%" />
+</p>
+
+> **ProofyX** is a multimodal digital forensics and media authenticity intelligence platform engineered to investigate synthetic imagery, deepfake videos, cloned speech, manipulated documents, and cross-modal media packages. It pairs multi-model explainability (Grad-CAM saliency heatmaps, 2D FFT spectral inspection, Error Level Analysis, and cryptographic SHA-256 hashing) with a source-grounded **Legal Intelligence** workspace and incident-specific cybercrime complaint preparation.
 
 ---
 
@@ -66,12 +71,14 @@ short_description: Multimodal AI deepfake, manipulation & forensic verification 
 - **AI Document & Text Authenticity**:
   - Scans PDF, DOCX, and TXT files.
   - Statistical burstiness, perplexity heuristics, stylometric vocabulary distribution, repetition metrics, and structural integrity checks.
-- **Cyber Complaint Generation**:
-  - Generates formal legal reports compliant with statutory requirements (e.g., Indian IT Act 2000 §§ 43, 66D, 66E, 67, 67A).
-  - Produces court-ready PDF evidence packages with cryptographic hash checks (SHA-256) and audit trails.
-- **Modern Full-Stack Experience**:
+- **Legal Intelligence & Incident-Specific Complaint Workbench**:
+  - Dedicated `/legal` research module clearly separating **binding Indian statutory references** (BNS 2023, IT Act 2000, BSA 2023 §63, IT Rules 2026) from **non-binding comparative international resources** (UNODC SHERLOC).
+  - Incident-specific statutory mapping in the Complaint Workbench with missing-facts checklists, cryptographic SHA-256 digests, and printable `cybercrime.gov.in` worksheets.
+- **Obsidian Carbon & Optical Telemetry Interface**:
   - **Backend**: FastAPI 0.104+ with asynchronous SQLite/SQLAlchemy ORM, SlowAPI rate-limiting, and Pydantic v2 schemas.
-  - **Frontend**: High-performance React 18 SPA built with Vite, Tailwind CSS, Lucide icons, responsive navigation sidebar, real-time charts, and history tracking.
+  - **Frontend**: React 18 SPA built with Vite 6, Tailwind CSS, GSAP, Framer Motion, and Lucide icons featuring a looping 3D Forensic Core hero, fanned 6-stage deck, interactive Optical Telemetry Console preview, Priority Review Queue dashboard, and Dark/Light theme toggle.
+- **Transparent Evaluation Boundaries**:
+  - CorefakeNet measured **82.5% accuracy** on a held-out evaluation set of 332 portraits; document ELA screening is marked experimental. All scores are presented as investigative intelligence to support human and legal review—not definitive standalone proof.
 
 ---
 
@@ -236,18 +243,21 @@ ai-authenticity-checker/
 │   ├── tailwind.config.js      # Custom forensic theme styling
 │   └── src/
 │       ├── pages/              # Primary route views
-│       │   ├── Landing.jsx          # Hero presentation & platform features
-│       │   ├── Dashboard.jsx        # Quick overview & statistics dashboard
-│       │   ├── ImageAnalysis.jsx    # Image upload, ELA, FFT, Grad-CAM viewer
-│       │   ├── VideoAnalysis.jsx    # Video upload, keyframe visualizer & risk graph
-│       │   ├── AudioAnalysis.jsx    # Audio upload, waveform & spectrogram charts
-│       │   ├── DocumentAnalysis.jsx # PDF/DOCX scanner & text stylometry metrics
-│       │   ├── Multimodal.jsx       # Cross-modal correlation & synchronization
-│       │   ├── CyberComplaint.jsx   # Interactive legal report generator & export
-│       │   ├── History.jsx          # Searchable historical forensic records
-│       │   └── SystemStatus.jsx     # Live model weights & hardware status
-│       ├── components/         # Reusable UI components (Sidebar, HeatmapViewer, etc.)
-│       └── services/           # Axios API consumer clients
+│       │   ├── Landing.jsx            # Looping 3D video hero, stage deck & optical telemetry preview
+│       │   ├── Dashboard.jsx          # Priority Review Queue & sample-scoped overview
+│       │   ├── ImageAnalysis.jsx      # Image upload, ELA, FFT, Grad-CAM viewer
+│       │   ├── VideoAnalysis.jsx      # Video upload, keyframe visualizer & risk graph
+│       │   ├── AudioAnalysis.jsx      # Audio upload, waveform & spectrogram charts
+│       │   ├── DocumentAnalysis.jsx   # Experimental ELA & ID document screening
+│       │   ├── Multimodal.jsx         # Cross-modal correlation & synchronization
+│       │   ├── LegalIntelligence.jsx  # Indian statutory references vs. UNODC SHERLOC research
+│       │   ├── CyberComplaint.jsx     # Incident-specific statutory complaint workbench
+│       │   ├── History.jsx            # Searchable historical forensic records
+│       │   └── SystemStatus.jsx       # Live loaded models & hardware status
+│       ├── components/                # ForensicCoreVideo, ForensicStageDeck, OpticalTelemetryShowcase, Sidebar, etc.
+│       ├── data/                      # Source-grounded legal intelligence reference datasets
+│       ├── store/                     # Zustand stores (forensic state & Dark/Light theme)
+│       └── services/                  # Axios API consumer clients
 │
 ├── models/                     # PyTorch model weights (.pth) (Git-ignored)
 └── tests/                      # Pytest automated test suite
@@ -269,7 +279,7 @@ ai-authenticity-checker/
 
 1. **Clone the Repository**:
    ```bash
-   git clone https://github.com/ab-rar-6024/ai-authenticity-checker.git
+   git clone https://github.com/muhammedsayeedurrahman/ai-authenticity-checker.git
    cd ai-authenticity-checker
    ```
 
