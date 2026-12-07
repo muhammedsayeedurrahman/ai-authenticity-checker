@@ -559,3 +559,4 @@ Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) befo
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 Created and maintained by the ProofyX Engineering Team. For licensing inquiries, commercial deployment, or enterprise partnerships, please open an issue or reach out through project support channels.
+Mohamed Abrar
