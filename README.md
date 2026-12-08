@@ -417,9 +417,28 @@ X-API-Key: your_secure_api_key_here
 | `POST` | `/api/v1/analyze/audio` | Upload audio for voice clone and synthetic speech detection. |
 | `POST` | `/api/v1/analyze/document` | Upload PDF/DOCX/TXT for AI stylometry and metadata inspection. |
 | `POST` | `/api/v1/analyze/multimodal` | Unified multipart analysis for complex media packages. |
-| `POST` | `/api/v1/complaint/generate` | Generate formal cyber complaint dossier from analysis ID. |
-| `GET` | `/api/v1/history` | Paginated search of past analysis audits and results. |
-| `GET` | `/api/v1/history/{id}` | Retrieve complete diagnostic records for a specific scan. |
+| `POST` | `/api/v1/complaint/generate` | Build a printable cyber-crime complaint worksheet (multipart form) from an analysis result you already hold. Returns HTML, or PDF when WeasyPrint is installed. Nothing is filed for you. |
+| `GET` | `/api/v1/history` | List recent analyses (`limit` 1-100, optional `media_type` filter), scoped to the caller's organization or user. |
+| `GET` | `/api/v1/history/{id}` | Retrieve the full result of one analysis, scoped to the caller's organization. |
+
+#### Compliance & Organization Endpoints
+
+Mounted under `/api/v1/compliance`. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for the labeling, SLA and audit model.
+
+| Method | Endpoint | Description |
+|:------:|:---------|:------------|
+| `POST` | `/api/v1/compliance/content` | Ingest one piece of platform content: run detection, store a compliance label, and open an SLA clock when it is flagged. |
+| `POST` | `/api/v1/compliance/content/{label_id}/action` | Record a human moderation action on a label. ProofyX never takes content down automatically. |
+| `GET` | `/api/v1/compliance/sla` | List the organization's SLA clocks (optional `status` filter). |
+| `GET` | `/api/v1/compliance/audit-log` | Organization audit trail with hash-chain verification. |
+| `POST` | `/api/v1/compliance/orgs` | Create an organization; the caller becomes its owner. |
+| `GET` | `/api/v1/compliance/orgs/me` | List organizations the caller belongs to. |
+| `POST` / `GET` | `/api/v1/compliance/orgs/{org_id}/api-keys` | Issue an org-scoped API key (full token shown once) / list keys (prefix only). |
+| `POST` | `/api/v1/compliance/orgs/{org_id}/api-keys/{key_id}/revoke` | Revoke an API key. |
+| `POST` / `GET` | `/api/v1/compliance/orgs/{org_id}/webhooks` | Register a webhook endpoint (SSRF-validated URL) / list endpoints. |
+| `POST` | `/api/v1/compliance/orgs/{org_id}/webhooks/{endpoint_id}/revoke` | Revoke a webhook endpoint. |
+| `POST` | `/api/v1/compliance/orgs/{org_id}/webhooks/{endpoint_id}/test` | Send a synchronous test delivery. |
+| `GET` | `/api/v1/compliance/orgs/{org_id}/webhooks/deliveries` | List webhook delivery attempts. |
 
 ---
 
@@ -471,14 +490,16 @@ curl -X POST "http://127.0.0.1:7861/api/v1/analyze/audio" \
 #### 3. Generate a Cybercrime Complaint Dossier
 ```bash
 curl -X POST "http://127.0.0.1:7861/api/v1/complaint/generate" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "analysis_id": "c9a72b01-38e2-4df3-a5c7-2e21b8a514d2",
-    "complainant_name": "Jane Doe",
-    "incident_description": "Defamatory synthetic deepfake video circulated without consent on social media.",
-    "jurisdiction": "IN"
-  }'
+  -H "X-API-Key: test_key" \
+  -F 'analysis={"verdict":"AI_GENERATED","risk_percent":91.2,"confidence":"HIGH","media_type":"video"}' \
+  -F "name=Jane Doe" \
+  -F "incident_type=video_impersonation" \
+  -F "incident_description=Synthetic deepfake video circulated without consent on social media." \
+  -F "id_proof=@aadhaar.jpg" \
+  -o cyber_complaint.html
 ```
+
+`analysis` is the JSON result of an earlier analysis (a string form field), `name` is required, and `id_proof` is an optional JPG/PNG under 5 MB. `incident_type` is one of `voice_fraud`, `video_impersonation`, `intimate_imagery`, `identity_theft`, `forged_document`, `defamation_harassment` (default `general`). The response is the document itself (HTML, or PDF when WeasyPrint is installed), not a JSON envelope.
 
 ---
 
