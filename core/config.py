@@ -36,12 +36,13 @@ class ModelEntry:
     requires_face: bool = False
     fast_mode: bool = False
     n_inputs: Optional[int] = None
+    models_dir: Optional[Path] = None  # set by load_config; None falls back to the default
 
     @property
     def full_path(self) -> Optional[Path]:
         if self.path is None:
             return None
-        return MODELS_DIR_DEFAULT / self.path
+        return (self.models_dir or MODELS_DIR_DEFAULT) / self.path
 
     @property
     def exists(self) -> bool:
@@ -115,6 +116,7 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
             requires_face=entry_raw.get("requires_face", False),
             fast_mode=entry_raw.get("fast_mode", False),
             n_inputs=entry_raw.get("n_inputs"),
+            models_dir=models_dir,
         )
 
     calibration_raw = raw.get("calibration", {})
