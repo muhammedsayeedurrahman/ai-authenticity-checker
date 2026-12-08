@@ -38,6 +38,10 @@ class TestModelEntry:
         entry = ModelEntry(name="x", type="local", path="x.pth")
         assert entry.full_path == MODELS_DIR_DEFAULT / "x.pth"
 
+    def test_full_path_honours_entry_models_dir(self, tmp_path):
+        entry = ModelEntry(name="x", type="local", path="x.pth", models_dir=tmp_path)
+        assert entry.full_path == tmp_path / "x.pth"
+
     def test_exists_reflects_filesystem(self, monkeypatch, tmp_path):
         monkeypatch.setattr(config_module, "MODELS_DIR_DEFAULT", tmp_path)
         (tmp_path / "present.pth").write_bytes(b"w")
@@ -121,6 +125,14 @@ class TestLoadConfig:
         vit = load_config(_write(tmp_path, {"vit": {}})).models["vit"]
         assert (vit.type, vit.enabled, vit.requires_face, vit.fast_mode) == ("local", True, False, False)
         assert vit.path is None and vit.model_id is None and vit.weight is None
+
+    def test_custom_models_dir_reaches_entry_paths(self, tmp_path):
+        cfg = load_config(_write(tmp_path, {
+            "models_dir": "custom_weights",
+            "texture": {"type": "local", "path": "efficient.pth"},
+        }))
+        assert cfg.models_dir == ROOT_DIR / "custom_weights"
+        assert cfg.models["texture"].full_path == ROOT_DIR / "custom_weights" / "efficient.pth"
 
     def test_unknown_model_keys_are_ignored(self, tmp_path):
         cfg = load_config(_write(tmp_path, {"vit": {}, "not_a_model": {"type": "local"}}))
