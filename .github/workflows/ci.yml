@@ -8,12 +8,16 @@ on:
   pull_request:
     branches: [main]
 
+# Least privilege by default; the docker job widens this for itself.
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
       - name: Install ruff
@@ -24,24 +28,28 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
-      - name: Install security tools
-        run: pip install bandit[toml] safety
-      - name: Run bandit security scan
-        run: bandit -r . -ll -f json -o bandit-report.json || true
-      - name: Display bandit results
-        run: bandit -r . -ll || true
-      - name: Check dependency vulnerabilities
-        run: safety check --json || true
+      - name: Install bandit
+        run: pip install bandit
+      # Fails on any MEDIUM+ finding that is not in the committed baseline.
+      # The baseline lists existing findings (mostly unpinned Hugging Face
+      # downloads, B615); regenerate it only after fixing or consciously accepting them:
+      #   bandit -r . -ll -q -x ./tests -f json -o .github/bandit-baseline.json
+      - name: Bandit (fail on new findings)
+        run: bandit -r . -ll -x ./tests --baseline .github/bandit-baseline.json -f json -o bandit-report.json
+      - name: Bandit (readable output)
+        if: failure()
+        run: bandit -r . -ll -x ./tests --baseline .github/bandit-baseline.json
       - name: Upload bandit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: bandit-security-report
           path: bandit-report.json
+          if-no-files-found: ignore
 
   frontend:
     runs-on: ubuntu-latest
@@ -49,8 +57,8 @@ jobs:
       run:
         working-directory: ./frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
           cache: 'npm'
@@ -68,17 +76,25 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint, security]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
+      # Replaces `safety check || true`, which could never fail the build.
+      # Advisories listed in .github/pip-audit-ignore.txt are the accepted baseline;
+      # anything else fails the job.
+      - name: Audit installed dependencies (fail on new advisories)
+        run: |
+          pip install pip-audit
+          IGNORES=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' -e 's/[[:space:]]*$//' -e 's/^/--ignore-vuln /' .github/pip-audit-ignore.txt)
+          pip-audit --progress-spinner off $IGNORES
       - name: Run tests with coverage
         run: pytest tests/ -v --tb=short --cov=. --cov-report=xml --cov-report=term-missing
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@b9fd7d16f6d7d1b5d2bec1a2887e65ceed900238 # v4
         with:
           file: ./coverage.xml
           fail_ci_if_error: false
@@ -91,19 +107,19 @@ jobs:
       packages: write
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ${{ vars.GHCR_IMAGE || format('ghcr.io/{0}', github.repository) }}
           tags: |
@@ -113,7 +129,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,format=long
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5
         with:
           context: .
           push: ${{ github.event_name != 'pull_request' }}
@@ -121,57 +137,25 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Scan Docker image for vulnerabilities
+      # Report-only: findings go to the Security tab but do not fail the build.
+      # Turning this into a gate (exit-code: '1') needs a triage of the base image first.
+      - name: Scan Docker image for vulnerabilities (report only)
         if: github.event_name != 'pull_request'
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
           format: 'sarif'
           output: 'trivy-results.sarif'
       - name: Upload Trivy scan results
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         if: success() && github.event_name != 'pull_request'
         continue-on-error: true
         with:
           sarif_file: 'trivy-results.sarif'
 
-  deploy-staging:
-    name: Deploy to Staging
-    runs-on: ubuntu-latest
-    needs: docker
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    environment:
-      name: staging
-      url: https://staging.proofyx.app
-    steps:
-      - name: Deploy to staging
-        run: |
-          echo "🚀 Deploying to staging environment"
-          echo "Image: ${{ vars.GHCR_IMAGE || format('ghcr.io/{0}', github.repository) }}:main-${{ github.sha }}"
-          # Add your deployment commands here:
-          # - SSH to staging server
-          # - Pull new image
-          # - Run docker-compose or kubectl apply
-          # Example:
-          # ssh deploy@staging.proofyx.app "cd /app && docker-compose pull && docker-compose up -d"
-
-  deploy-production:
-    name: Deploy to Production
-    runs-on: ubuntu-latest
-    needs: docker
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    environment:
-      name: production
-      url: https://proofyx.app
-    steps:
-      - name: Deploy to production
-        run: |
-          echo "🚀 Deploying to production environment"
-          echo "Image: ${{ vars.GHCR_IMAGE || format('ghcr.io/{0}', github.repository) }}:${{ github.ref_name }}"
-          echo "⚠️  Production deployment requires manual approval"
-          # Add your deployment commands here:
-          # - SSH to production server
-          # - Pull tagged image
-          # - Run docker-compose or kubectl apply with zero-downtime strategy
-          # Example:
-          # ssh deploy@proofyx.app "cd /app && docker-compose pull && docker-compose up -d"
+# Deployment is not automated from this workflow. The previous deploy-staging and
+# deploy-production jobs only echoed text and ran no deployment commands, so they
+# reported success without deploying anything and were removed. The live frontend
+# is deployed by Vercel's Git integration and the backend runs as a Hugging Face
+# Space; see DEPLOYMENT.md. Add real deploy jobs here only once the target
+# infrastructure and its secrets exist.
