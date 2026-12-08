@@ -484,35 +484,39 @@ curl -X POST "http://127.0.0.1:7861/api/v1/complaint/generate" \
 
 ## ⚙️ Environment Configuration
 
-Configure application behavior via the `.env` file:
+Configure application behavior via the `.env` file (see `.env.example` for a template). Values shown are the defaults the code uses when a variable is unset:
 
 ```ini
 # --- Server & Networking ---
-HOST=127.0.0.1
-PORT=7861
 CORS_ORIGINS=http://localhost:5173,http://localhost:7861,http://127.0.0.1:5173,http://127.0.0.1:7861
 CORS_ORIGINS_REGEX=https://.*\.vercel\.app
 
 # --- API Security & Authentication ---
 PROOFYX_API_KEY_1=your-primary-secret-api-key
 PROOFYX_API_KEY_2=your-backup-secret-api-key
-RATE_LIMIT_ANALYZE=20/minute
+SUPABASE_JWT_SECRET=                # validates Supabase Auth JWTs
+PROOFYX_WEBHOOK_SECRET_KEY=         # Fernet key; if unset, an ephemeral key is used and webhook secrets do not survive a restart
 
 # --- Model & HuggingFace Hub ---
 HF_TOKEN_1=your_huggingface_read_token
-MODELS_DIR=models
-DEVICE=cuda  # Options: cuda, cpu, mps
+BING_VISUAL_SEARCH_API_KEY=         # optional; enables the Reverse Image Search checkbox
 
 # --- Processing Timeouts (Seconds) ---
 PROOFYX_TIMEOUT_IMAGE=60
-PROOFYX_TIMEOUT_VIDEO=180
+PROOFYX_TIMEOUT_VIDEO=600
 PROOFYX_TIMEOUT_AUDIO=90
-PROOFYX_TIMEOUT_MULTIMODAL=300
-PROOFYX_MAX_CONCURRENT=2
+PROOFYX_TIMEOUT_MULTIMODAL=600
+PROOFYX_MAX_CONCURRENT=1
+
+# --- Compliance SLA Monitor ---
+PROOFYX_SLA_MONITOR_ENABLED=1       # set to 0 to disable the background monitor
+PROOFYX_SLA_POLL_SECONDS=60
 
 # --- Database ---
-DATABASE_URL=sqlite+aiosqlite:///proofyx_history.db
+DATABASE_URL=sqlite+aiosqlite:///proofyx_history.db   # postgres:// URLs are converted to asyncpg
 ```
+
+> **Not environment variables:** the server always listens on `0.0.0.0:7861` (set in `main.py`); the compute device and models directory come from `device` and `models_dir` in `configs/models.json` (`device` accepts `cpu`, `cuda` or `auto`); and rate limits are set per route in `api/routes.py` (10-30 requests/minute per client IP).
 
 ---
 
