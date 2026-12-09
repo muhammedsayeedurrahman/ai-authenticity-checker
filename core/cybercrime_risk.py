@@ -40,14 +40,17 @@ class CybercrimeCategory(str, Enum):
     IMPERSONATION_VIDEO = "impersonation_video"
 
 
-_NONE_RESULT: dict[str, Any] = {
-    "category": CybercrimeCategory.NONE.value,
-    "label": "",
-    "description": "",
-    "advisory": "",
-    "signals": [],
-    "disclaimer": DISCLAIMER,
-}
+def _none_result() -> dict[str, Any]:
+    # Fresh dict per call: a shared module-level dict would leak its
+    # mutable "signals" list between callers.
+    return {
+        "category": CybercrimeCategory.NONE.value,
+        "label": "",
+        "description": "",
+        "advisory": "",
+        "signals": [],
+        "disclaimer": DISCLAIMER,
+    }
 
 
 def _result(
@@ -69,7 +72,7 @@ def assess_audio_cybercrime_risk(
 ) -> dict[str, Any]:
     """Flag audio consistent with voice-cloning phone/impersonation fraud."""
     if risk_score < AUDIO_VOICE_CLONE_THRESHOLD:
-        return dict(_NONE_RESULT)
+        return _none_result()
 
     signals = [f"AI voice synthesis detected with {risk_score * 100:.0f}% confidence"]
     signals.extend(e for e in (evidence or []) if e != "no significant spectral artifacts")
@@ -100,7 +103,7 @@ def assess_image_cybercrime_risk(
 ) -> dict[str, Any]:
     """Flag images consistent with fake-identity / KYC-bypass fraud."""
     if risk_score < IMAGE_IDENTITY_FRAUD_THRESHOLD or not face_detected or not exif_suspicious:
-        return dict(_NONE_RESULT)
+        return _none_result()
 
     signals = [f"Face manipulation detected with {risk_score * 100:.0f}% confidence"]
     signals.extend(exif_findings or [])
@@ -131,7 +134,7 @@ def assess_video_cybercrime_risk(
     """Flag videos consistent with fabricated video-call impersonation."""
     has_splice_signal = significant_jumps > 0 or score_variance > 0.02
     if risk_score < VIDEO_IMPERSONATION_THRESHOLD or not faces_detected_in_frames or not has_splice_signal:
-        return dict(_NONE_RESULT)
+        return _none_result()
 
     signals = [
         f"Face manipulation detected across sampled frames "

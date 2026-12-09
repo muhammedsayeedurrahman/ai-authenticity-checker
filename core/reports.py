@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import io
 import logging
+from html import escape
 from pathlib import Path
 from typing import Any, Optional
 
@@ -182,7 +183,7 @@ def _render_inline_report(report: ForensicReport) -> str:
         bar_color = "#ef4444" if pct > 70 else "#f59e0b" if pct > 40 else "#10b981"
         model_rows += f"""
         <tr>
-            <td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#e2e8f0;">{name}</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#e2e8f0;">{escape(name)}</td>
             <td style="padding:8px 12px;border-bottom:1px solid #1e293b;">
                 <div style="display:flex;align-items:center;gap:8px;">
                     <div style="flex:1;height:6px;background:#1e293b;border-radius:3px;">
@@ -208,15 +209,15 @@ def _render_inline_report(report: ForensicReport) -> str:
         exif = report.exif_metadata
         exif_rows = ""
         if exif.camera_make:
-            exif_rows += f"<tr><td style='padding:6px;color:#94a3b8;'>Camera</td><td style='padding:6px;color:#e2e8f0;'>{exif.camera_make} {exif.camera_model or ''}</td></tr>"
+            exif_rows += f"<tr><td style='padding:6px;color:#94a3b8;'>Camera</td><td style='padding:6px;color:#e2e8f0;'>{escape(exif.camera_make)} {escape(exif.camera_model or '')}</td></tr>"
         if exif.timestamp:
-            exif_rows += f"<tr><td style='padding:6px;color:#94a3b8;'>Timestamp</td><td style='padding:6px;color:#e2e8f0;'>{exif.timestamp}</td></tr>"
+            exif_rows += f"<tr><td style='padding:6px;color:#94a3b8;'>Timestamp</td><td style='padding:6px;color:#e2e8f0;'>{escape(exif.timestamp)}</td></tr>"
         if exif.software:
-            exif_rows += f"<tr><td style='padding:6px;color:#94a3b8;'>Software</td><td style='padding:6px;color:#e2e8f0;'>{exif.software}</td></tr>"
+            exif_rows += f"<tr><td style='padding:6px;color:#94a3b8;'>Software</td><td style='padding:6px;color:#e2e8f0;'>{escape(exif.software)}</td></tr>"
         if exif.gps_coordinates:
-            exif_rows += f"<tr><td style='padding:6px;color:#94a3b8;'>GPS</td><td style='padding:6px;color:#e2e8f0;'>{exif.gps_coordinates}</td></tr>"
+            exif_rows += f"<tr><td style='padding:6px;color:#94a3b8;'>GPS</td><td style='padding:6px;color:#e2e8f0;'>{escape(exif.gps_coordinates)}</td></tr>"
         for finding in exif.findings:
-            exif_rows += f"<tr><td colspan='2' style='padding:6px;color:#f59e0b;'>&#9888; {finding}</td></tr>"
+            exif_rows += f"<tr><td colspan='2' style='padding:6px;color:#f59e0b;'>&#9888; {escape(finding)}</td></tr>"
         if exif_rows:
             exif_section = f"""
             <div style="margin-top:24px;">
@@ -225,13 +226,13 @@ def _render_inline_report(report: ForensicReport) -> str:
             </div>"""
 
     # Recommendations
-    recs_html = "".join(f"<li style='color:#e2e8f0;margin:4px 0;'>{r}</li>" for r in report.recommendations)
+    recs_html = "".join(f"<li style='color:#e2e8f0;margin:4px 0;'>{escape(r)}</li>" for r in report.recommendations)
 
     return f"""<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-<title>ProofyX Forensic Report — {report.report_id}</title>
+<title>ProofyX Forensic Report — {escape(report.report_id)}</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
     * {{ margin: 0; padding: 0; box-sizing: border-box; }}
@@ -251,9 +252,9 @@ def _render_inline_report(report: ForensicReport) -> str:
 <div class="container">
     <div class="header">
         <h1>PROOFYX FORENSIC REPORT</h1>
-        <p style="color:#94a3b8;font-size:0.85rem;">Report ID: {report.report_id} | {report.timestamp}</p>
+        <p style="color:#94a3b8;font-size:0.85rem;">Report ID: {escape(report.report_id)} | {escape(report.timestamp)}</p>
         <div class="verdict-badge" style="background:{vc['bg']};border:2px solid {vc['border']};color:{vc['text']};">
-            {report.overall_verdict}
+            {escape(report.overall_verdict)}
         </div>
     </div>
 
@@ -261,7 +262,7 @@ def _render_inline_report(report: ForensicReport) -> str:
         <h2 style="color:#00f0ff;font-size:1.1rem;margin-bottom:12px;">Executive Summary</h2>
         <div class="grid">
             <div class="stat"><div class="stat-value">{report.risk_score * 100:.1f}%</div><div class="stat-label">Risk Score</div></div>
-            <div class="stat"><div class="stat-value">{report.media_type.upper()}</div><div class="stat-label">Media Type</div></div>
+            <div class="stat"><div class="stat-value">{escape(report.media_type.upper())}</div><div class="stat-label">Media Type</div></div>
             <div class="stat"><div class="stat-value">{report.models_used}</div><div class="stat-label">Models Used</div></div>
             <div class="stat"><div class="stat-value">{report.processing_time_ms:.0f}ms</div><div class="stat-label">Processing Time</div></div>
         </div>
@@ -288,7 +289,7 @@ def _render_inline_report(report: ForensicReport) -> str:
     </div>
 
     <div style="text-align:center;margin-top:32px;padding:16px;border-top:1px solid rgba(255,255,255,0.08);color:#64748b;font-size:0.75rem;">
-        Generated by ProofyX v2.0 | {report.fusion_mode} fusion | {report.models_used} models
+        Generated by ProofyX v2.0 | {escape(report.fusion_mode)} fusion | {report.models_used} models
         <br>This report is for informational purposes only.
     </div>
 </div>

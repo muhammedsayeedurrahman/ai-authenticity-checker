@@ -11,14 +11,19 @@ short_description: Multimodal AI deepfake, manipulation & forensic verification 
 
 # 🛡️ ProofyX — Multimodal AI Authenticity & Deepfake Forensics Platform
 
+[![CI](https://github.com/muhammedsayeedurrahman/ai-authenticity-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/muhammedsayeedurrahman/ai-authenticity-checker/actions/workflows/ci.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18.x-61DAFB.svg?style=flat&logo=react)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-5.x-646CFF.svg?style=flat&logo=vite)](https://vitejs.dev)
+[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF.svg?style=flat&logo=vite)](https://vitejs.dev)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C.svg?style=flat&logo=pytorch)](https://pytorch.org)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB.svg?style=flat&logo=python)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **ProofyX** is an enterprise-grade multimodal artificial intelligence platform engineered to detect synthetic media, manipulated imagery, deepfake videos, cloned or synthesized speech, forged documents, and AI-generated text. It provides end-to-end explainability via Grad-CAM saliency heatmaps, forensic ELA (Error Level Analysis), frequency-domain spectral inspection, and automated legal cybercrime complaint generation with court-admissible evidence documentation.
+<p align="center">
+  <img src="frontend/public/forensic-core-poster.jpg" alt="ProofyX 3D Forensic Evidence Core" width="100%" />
+</p>
+
+> **ProofyX** is a multimodal digital forensics and media authenticity intelligence platform engineered to investigate synthetic imagery, deepfake videos, cloned speech, manipulated documents, and cross-modal media packages. It pairs multi-model explainability (Grad-CAM saliency heatmaps, 2D FFT spectral inspection, Error Level Analysis, and cryptographic SHA-256 hashing) with a source-grounded **Legal Intelligence** workspace and incident-specific cybercrime complaint preparation.
 
 ---
 
@@ -66,12 +71,14 @@ short_description: Multimodal AI deepfake, manipulation & forensic verification 
 - **AI Document & Text Authenticity**:
   - Scans PDF, DOCX, and TXT files.
   - Statistical burstiness, perplexity heuristics, stylometric vocabulary distribution, repetition metrics, and structural integrity checks.
-- **Cyber Complaint Generation**:
-  - Generates formal legal reports compliant with statutory requirements (e.g., Indian IT Act 2000 §§ 43, 66D, 66E, 67, 67A).
-  - Produces court-ready PDF evidence packages with cryptographic hash checks (SHA-256) and audit trails.
-- **Modern Full-Stack Experience**:
+- **Legal Intelligence & Incident-Specific Complaint Workbench**:
+  - Dedicated `/legal` research module clearly separating **binding Indian statutory references** (BNS 2023, IT Act 2000, BSA 2023 §63, IT Rules 2026) from **non-binding comparative international resources** (UNODC SHERLOC).
+  - Incident-specific statutory mapping in the Complaint Workbench with missing-facts checklists, cryptographic SHA-256 digests, and printable `cybercrime.gov.in` worksheets.
+- **Obsidian Carbon & Optical Telemetry Interface**:
   - **Backend**: FastAPI 0.104+ with asynchronous SQLite/SQLAlchemy ORM, SlowAPI rate-limiting, and Pydantic v2 schemas.
-  - **Frontend**: High-performance React 18 SPA built with Vite, Tailwind CSS, Lucide icons, responsive navigation sidebar, real-time charts, and history tracking.
+  - **Frontend**: React 18 SPA built with Vite 6, Tailwind CSS, GSAP, Framer Motion, and Lucide icons featuring a looping 3D Forensic Core hero, fanned 6-stage deck, interactive Optical Telemetry Console preview, Priority Review Queue dashboard, and Dark/Light theme toggle.
+- **Transparent Evaluation Boundaries**:
+  - CorefakeNet measured **82.5% accuracy** on a held-out evaluation set of 332 portraits; document ELA screening is marked experimental. All scores are presented as investigative intelligence to support human and legal review—not definitive standalone proof.
 
 ---
 
@@ -236,18 +243,21 @@ ai-authenticity-checker/
 │   ├── tailwind.config.js      # Custom forensic theme styling
 │   └── src/
 │       ├── pages/              # Primary route views
-│       │   ├── Landing.jsx          # Hero presentation & platform features
-│       │   ├── Dashboard.jsx        # Quick overview & statistics dashboard
-│       │   ├── ImageAnalysis.jsx    # Image upload, ELA, FFT, Grad-CAM viewer
-│       │   ├── VideoAnalysis.jsx    # Video upload, keyframe visualizer & risk graph
-│       │   ├── AudioAnalysis.jsx    # Audio upload, waveform & spectrogram charts
-│       │   ├── DocumentAnalysis.jsx # PDF/DOCX scanner & text stylometry metrics
-│       │   ├── Multimodal.jsx       # Cross-modal correlation & synchronization
-│       │   ├── CyberComplaint.jsx   # Interactive legal report generator & export
-│       │   ├── History.jsx          # Searchable historical forensic records
-│       │   └── SystemStatus.jsx     # Live model weights & hardware status
-│       ├── components/         # Reusable UI components (Sidebar, HeatmapViewer, etc.)
-│       └── services/           # Axios API consumer clients
+│       │   ├── Landing.jsx            # Looping 3D video hero, stage deck & optical telemetry preview
+│       │   ├── Dashboard.jsx          # Priority Review Queue & sample-scoped overview
+│       │   ├── ImageAnalysis.jsx      # Image upload, ELA, FFT, Grad-CAM viewer
+│       │   ├── VideoAnalysis.jsx      # Video upload, keyframe visualizer & risk graph
+│       │   ├── AudioAnalysis.jsx      # Audio upload, waveform & spectrogram charts
+│       │   ├── DocumentAnalysis.jsx   # Experimental ELA & ID document screening
+│       │   ├── Multimodal.jsx         # Cross-modal correlation & synchronization
+│       │   ├── LegalIntelligence.jsx  # Indian statutory references vs. UNODC SHERLOC research
+│       │   ├── CyberComplaint.jsx     # Incident-specific statutory complaint workbench
+│       │   ├── History.jsx            # Searchable historical forensic records
+│       │   └── SystemStatus.jsx       # Live loaded models & hardware status
+│       ├── components/                # ForensicCoreVideo, ForensicStageDeck, OpticalTelemetryShowcase, Sidebar, etc.
+│       ├── data/                      # Source-grounded legal intelligence reference datasets
+│       ├── store/                     # Zustand stores (forensic state & Dark/Light theme)
+│       └── services/                  # Axios API consumer clients
 │
 ├── models/                     # PyTorch model weights (.pth) (Git-ignored)
 └── tests/                      # Pytest automated test suite
@@ -269,7 +279,7 @@ ai-authenticity-checker/
 
 1. **Clone the Repository**:
    ```bash
-   git clone https://github.com/ab-rar-6024/ai-authenticity-checker.git
+   git clone https://github.com/muhammedsayeedurrahman/ai-authenticity-checker.git
    cd ai-authenticity-checker
    ```
 
@@ -407,9 +417,28 @@ X-API-Key: your_secure_api_key_here
 | `POST` | `/api/v1/analyze/audio` | Upload audio for voice clone and synthetic speech detection. |
 | `POST` | `/api/v1/analyze/document` | Upload PDF/DOCX/TXT for AI stylometry and metadata inspection. |
 | `POST` | `/api/v1/analyze/multimodal` | Unified multipart analysis for complex media packages. |
-| `POST` | `/api/v1/complaint/generate` | Generate formal cyber complaint dossier from analysis ID. |
-| `GET` | `/api/v1/history` | Paginated search of past analysis audits and results. |
-| `GET` | `/api/v1/history/{id}` | Retrieve complete diagnostic records for a specific scan. |
+| `POST` | `/api/v1/complaint/generate` | Build a printable cyber-crime complaint worksheet (multipart form) from an analysis result you already hold. Returns HTML, or PDF when WeasyPrint is installed. Nothing is filed for you. |
+| `GET` | `/api/v1/history` | List recent analyses (`limit` 1-100, optional `media_type` filter), scoped to the caller's organization or user. |
+| `GET` | `/api/v1/history/{id}` | Retrieve the full result of one analysis, scoped to the caller's organization. |
+
+#### Compliance & Organization Endpoints
+
+Mounted under `/api/v1/compliance`. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for the labeling, SLA and audit model.
+
+| Method | Endpoint | Description |
+|:------:|:---------|:------------|
+| `POST` | `/api/v1/compliance/content` | Ingest one piece of platform content: run detection, store a compliance label, and open an SLA clock when it is flagged. |
+| `POST` | `/api/v1/compliance/content/{label_id}/action` | Record a human moderation action on a label. ProofyX never takes content down automatically. |
+| `GET` | `/api/v1/compliance/sla` | List the organization's SLA clocks (optional `status` filter). |
+| `GET` | `/api/v1/compliance/audit-log` | Organization audit trail with hash-chain verification. |
+| `POST` | `/api/v1/compliance/orgs` | Create an organization; the caller becomes its owner. |
+| `GET` | `/api/v1/compliance/orgs/me` | List organizations the caller belongs to. |
+| `POST` / `GET` | `/api/v1/compliance/orgs/{org_id}/api-keys` | Issue an org-scoped API key (full token shown once) / list keys (prefix only). |
+| `POST` | `/api/v1/compliance/orgs/{org_id}/api-keys/{key_id}/revoke` | Revoke an API key. |
+| `POST` / `GET` | `/api/v1/compliance/orgs/{org_id}/webhooks` | Register a webhook endpoint (SSRF-validated URL) / list endpoints. |
+| `POST` | `/api/v1/compliance/orgs/{org_id}/webhooks/{endpoint_id}/revoke` | Revoke a webhook endpoint. |
+| `POST` | `/api/v1/compliance/orgs/{org_id}/webhooks/{endpoint_id}/test` | Send a synchronous test delivery. |
+| `GET` | `/api/v1/compliance/orgs/{org_id}/webhooks/deliveries` | List webhook delivery attempts. |
 
 ---
 
@@ -461,82 +490,99 @@ curl -X POST "http://127.0.0.1:7861/api/v1/analyze/audio" \
 #### 3. Generate a Cybercrime Complaint Dossier
 ```bash
 curl -X POST "http://127.0.0.1:7861/api/v1/complaint/generate" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "analysis_id": "c9a72b01-38e2-4df3-a5c7-2e21b8a514d2",
-    "complainant_name": "Jane Doe",
-    "incident_description": "Defamatory synthetic deepfake video circulated without consent on social media.",
-    "jurisdiction": "IN"
-  }'
+  -H "X-API-Key: test_key" \
+  -F 'analysis={"verdict":"AI_GENERATED","risk_percent":91.2,"confidence":"HIGH","media_type":"video"}' \
+  -F "name=Jane Doe" \
+  -F "incident_type=video_impersonation" \
+  -F "incident_description=Synthetic deepfake video circulated without consent on social media." \
+  -F "id_proof=@aadhaar.jpg" \
+  -o cyber_complaint.html
 ```
+
+`analysis` is the JSON result of an earlier analysis (a string form field), `name` is required, and `id_proof` is an optional JPG/PNG under 5 MB. `incident_type` is one of `voice_fraud`, `video_impersonation`, `intimate_imagery`, `identity_theft`, `forged_document`, `defamation_harassment` (default `general`). The response is the document itself (HTML, or PDF when WeasyPrint is installed), not a JSON envelope.
 
 ---
 
 ## ⚙️ Environment Configuration
 
-Configure application behavior via the `.env` file:
+Configure application behavior via the `.env` file (see `.env.example` for a template). Values shown are the defaults the code uses when a variable is unset:
 
 ```ini
 # --- Server & Networking ---
-HOST=127.0.0.1
-PORT=7861
 CORS_ORIGINS=http://localhost:5173,http://localhost:7861,http://127.0.0.1:5173,http://127.0.0.1:7861
 CORS_ORIGINS_REGEX=https://.*\.vercel\.app
 
 # --- API Security & Authentication ---
 PROOFYX_API_KEY_1=your-primary-secret-api-key
 PROOFYX_API_KEY_2=your-backup-secret-api-key
-RATE_LIMIT_ANALYZE=20/minute
+SUPABASE_JWT_SECRET=                # validates Supabase Auth JWTs
+PROOFYX_WEBHOOK_SECRET_KEY=         # Fernet key; if unset, an ephemeral key is used and webhook secrets do not survive a restart
 
 # --- Model & HuggingFace Hub ---
 HF_TOKEN_1=your_huggingface_read_token
-MODELS_DIR=models
-DEVICE=cuda  # Options: cuda, cpu, mps
+BING_VISUAL_SEARCH_API_KEY=         # optional; enables the Reverse Image Search checkbox
 
 # --- Processing Timeouts (Seconds) ---
 PROOFYX_TIMEOUT_IMAGE=60
-PROOFYX_TIMEOUT_VIDEO=180
+PROOFYX_TIMEOUT_VIDEO=600
 PROOFYX_TIMEOUT_AUDIO=90
-PROOFYX_TIMEOUT_MULTIMODAL=300
-PROOFYX_MAX_CONCURRENT=2
+PROOFYX_TIMEOUT_MULTIMODAL=600
+PROOFYX_MAX_CONCURRENT=1
+
+# --- Compliance SLA Monitor ---
+PROOFYX_SLA_MONITOR_ENABLED=1       # set to 0 to disable the background monitor
+PROOFYX_SLA_POLL_SECONDS=60
 
 # --- Database ---
-DATABASE_URL=sqlite+aiosqlite:///proofyx_history.db
+DATABASE_URL=sqlite+aiosqlite:///proofyx_history.db   # postgres:// URLs are converted to asyncpg
 ```
+
+> **Not environment variables:** the server always listens on `0.0.0.0:7861` (set in `main.py`); the compute device and models directory come from `device` and `models_dir` in `configs/models.json` (`device` accepts `cpu`, `cuda` or `auto`); and rate limits are set per route in `api/routes.py` (10-30 requests/minute per client IP).
 
 ---
 
 ## 🧪 Testing & Quality Assurance
 
-ProofyX provides a complete testing suite covering unit tests, API routing, models, and integration tests:
+ProofyX includes automated backend and frontend checks enforced in GitHub Actions CI:
 
 ```bash
-# Run full pytest suite
+# Backend: unit/API tests & coverage
 pytest tests/ -v
-
-# Run with test coverage report
 pytest --cov=core --cov=api tests/
 
-# Code quality check with Ruff
+# Backend: lint & format with Ruff
 ruff check .
-
-# Format code
 ruff format .
+
+# Frontend: ESLint, Vitest & code-split Vite production build
+npm --prefix frontend run lint
+npm --prefix frontend run test:run
+npm --prefix frontend run build
 ```
 
 ---
 
 ## 🔒 Security, Rate Limiting & Deployment
 
+- **Vulnerability Disclosure & Privacy**: See [SECURITY.md](SECURITY.md) for responsible disclosure guidelines and our zero-disk media retention architecture.
 - **Defense in Depth**: Integrated HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`).
 - **Rate Limiting**: Backed by SlowAPI to prevent denial-of-service abuse on compute-intensive ML endpoints.
 - **Sandboxed Execution**: Sanitized file parsing routines protect against ZIP bomb attacks, malformed PDF scripts, and image decompression exploits.
+- **Optimized Frontend Delivery**: Vite 6 vendor code-splitting separates React, Framer Motion, GSAP, Recharts, and icon bundles for fast initial page loads.
 - **Production Deployment**: Compatible with Docker, Kubernetes, Hugging Face Spaces (Docker SDK), Vercel (frontend), and traditional cloud instances (AWS EC2, GCP Compute Engine, RunPod).
 
 ---
 
-## 📄 License & Attribution
+## 🤝 Contributing
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md) before opening a Pull Request, and use the issue templates under `.github/ISSUE_TEMPLATE/` for bug reports or feature proposals.
+
+---
+
+## 📄 License & Attribution
+Mohamed Abrar S A
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 Created and maintained by the ProofyX Engineering Team. For licensing inquiries, commercial deployment, or enterprise partnerships, please open an issue or reach out through project support channels.
+Mohamed Abrar
