@@ -27,7 +27,7 @@ export default class ErrorBoundary extends React.Component {
         <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 bg-risk-criticalDim border border-[rgba(251,113,133,0.20)]">
           <AlertTriangle size={24} className="text-risk-critical" />
         </div>
-        <h2 className="font-display text-lg font-bold mb-1 text-text-1">
+        <h2 className="font-display text-xl font-normal mb-1 text-text-1">
           Something went wrong
         </h2>
         <p className="text-sm mb-4 max-w-md text-text-2">

@@ -26,7 +26,7 @@ import ComplaintModal from '../components/ComplaintModal';
 import RiskGauge from '../components/RiskGauge';
 import CybercrimeRiskAdvisory from '../components/CybercrimeRiskAdvisory';
 import ComplianceLabelBadge from '../components/ComplianceLabelBadge';
-import SnakeLoader from '../components/SnakeLoader';
+import AnalysisStandbyPanel from '../components/AnalysisStandbyPanel';
 import useForensicStore from '../store/useForensicStore';
 import useScanStep from '../hooks/useScanStep';
 import { isFileAccepted } from '../utils/format';
@@ -485,50 +485,26 @@ export default function AudioAnalysis() {
               </button>
             </div>
           ) : !results ? (
-            /* Reference Styled Cube + Equalizer Empty State */
-            <div className="card p-8 min-h-[480px] flex flex-col items-center justify-center text-center relative overflow-hidden">
-              <div className="max-w-md space-y-5 relative z-10">
-                <div className="flex items-center justify-center">
-                  <SnakeLoader
-                    width={9}
-                    speed={90}
-                    playing={isAnalyzing}
-                    snakeColor="#D89A7B"
-                    appleColor="#F3EEE5"
-                    className="gap-[3px]"
-                    dotClassName="size-2 rounded-[2px]"
-                  />
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-black text-text-1">
-                    {isAnalyzing ? 'Decoding Acoustic Signal…' : 'Acoustic Biometric Station Ready'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
-                    Upload an audio recording to identify AI voice cloning (ElevenLabs, Bark, Tortoise), speech synthesis, and vocoder artifacts.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-2 text-left">
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-bold text-accent mb-1 flex items-center gap-1">
-                      <AudioLines size={13} /> Vocoder Fingerprinting
-                    </div>
-                    <p className="text-[11px] text-text-2">
-                      Detects synthetic neural vocoder phase glitches and anomalies.
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-semibold text-text-1 mb-1 flex items-center gap-1.5">
-                      <Activity size={13} /> Natural Biometrics
-                    </div>
-                    <p className="text-[11px] text-text-2">
-                      Evaluates natural breathing pauses, vocal formant dynamics, and pitch continuity.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AnalysisStandbyPanel
+              isAnalyzing={isAnalyzing}
+              stageIndex={4}
+              eyebrow="AUDIO FORENSICS · SPECTRAL STANDBY"
+              analyzingTitle="Decoding Acoustic Signal…"
+              readyTitle="Acoustic Biometric Station Ready"
+              description="Upload an audio recording (WAV, MP3, FLAC) to inspect synthetic speech cues, vocoder traces, and spectral continuity."
+              capabilities={[
+                {
+                  icon: AudioLines,
+                  title: 'Vocoder Fingerprinting',
+                  desc: 'Inspects neural vocoder phase anomalies and high-frequency artifacts.',
+                },
+                {
+                  icon: Activity,
+                  title: 'Acoustic Biometrics',
+                  desc: 'Evaluates pitch continuity, formant dynamics, and spectral energy.',
+                },
+              ]}
+            />
           ) : (
             /* Results Hub */
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
@@ -544,7 +520,7 @@ export default function AudioAnalysis() {
                   <div className="flex items-center gap-2">
                     <span className="label-tag text-[11px]">Acoustic Classification</span>
                     <span
-                      className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                      className="text-xs px-2.5 py-0.5 rounded-full font-bold"
                       style={{
                         color: getRiskColorRaw(results.risk_percent || 0),
                         backgroundColor: `${getRiskColorRaw(results.risk_percent || 0)}15`,
@@ -554,7 +530,7 @@ export default function AudioAnalysis() {
                       {getRiskLevel(results.risk_percent || 0)}
                     </span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-text-1 flex items-center gap-2.5">
                     {results.risk_percent > 50 ? (
                       <ShieldAlert className="text-rose-600 flex-shrink-0" size={30} />
                     ) : (
@@ -586,7 +562,7 @@ export default function AudioAnalysis() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="card p-5 flex flex-col items-center justify-between text-center">
                   <div className="flex items-center justify-between w-full mb-3 pb-2 border-b border-border-dim">
-                    <span className="text-xs font-bold text-text-1 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-text-1">
                       Synthetic Voice Risk
                     </span>
                     <span className="text-[11px] font-mono font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full">
@@ -609,7 +585,7 @@ export default function AudioAnalysis() {
 
                 <div className="card p-5 flex flex-col items-center justify-between text-center">
                   <div className="flex items-center justify-between w-full mb-3 pb-2 border-b border-border-dim">
-                    <span className="text-xs font-bold text-text-1 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-text-1">
                       Human Biometrics
                     </span>
                     <span className="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">

@@ -1,386 +1,459 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Shield, Layers, Scan, Cpu, Scale, FileCheck2 } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { PROOFYX_MEDIA } from '../data/mediaLibrary';
 
-const STAGE_SPECS = [
+const ExplodedOpticalCore3D = lazy(() => import('./ExplodedOpticalCore3D'));
+
+const EXPLODED_SCENES = [
   {
-    icon: Shield,
-    accentBar: 'from-[#D4846A] via-[#F3EDE6]/70 to-[#D4846A]',
-    stats: [
-      { label: 'Digest', value: 'SHA-256' },
-      { label: 'Metadata', value: 'EXIF / C2PA' },
-      { label: 'Storage', value: 'Temp RAM' },
-      { label: 'Status', value: 'Ingested' },
+    num: '01',
+    code: '01 / ASSEMBLED INSTRUMENT',
+    mechanicalState: 'LOCKED HOUSING',
+    range: '0–12%',
+    progress: 0.05,
+    title: 'Fully assembled optical instrument.',
+    desc: 'The machined obsidian and titanium enclosure begins sealed. Media is ingested in isolated memory while SHA-256 hashes and container headers lock chain of custody.',
+    specs: [
+      { label: 'Assembly', value: 'Fully Sealed' },
+      { label: 'Digest', value: 'SHA-256 Lock' },
+      { label: 'Metadata', value: 'EXIF / Container' },
+      { label: 'Retention', value: 'In-Memory Only' },
     ],
   },
   {
-    icon: Scan,
-    accentBar: 'from-[#D4846A] via-[#9B938C]/60 to-[#F3EDE6]/70',
-    stats: [
-      { label: 'Streams', value: '4 Modalities' },
-      { label: 'Chassis', value: 'Optical Scan' },
-      { label: 'Fidelity', value: 'Native Resolution' },
-      { label: 'Status', value: 'Locked' },
+    num: '02',
+    code: '02 / FRONT COVER RELEASE',
+    mechanicalState: 'COVER SEPARATION',
+    range: '12–24%',
+    progress: 0.18,
+    title: 'Front optical cover separates.',
+    desc: 'The front bezel glides forward along the optical Z-axis, unsealing the aperture as image frames, video keyframes, and acoustic streams prepare for isolation.',
+    specs: [
+      { label: 'Component', value: 'Front Optical Cover' },
+      { label: 'Motion', value: 'Axial Release' },
+      { label: 'Modalities', value: 'Image · Video · Audio' },
+      { label: 'Alignment', value: 'Optical Z-Axis' },
     ],
   },
   {
-    icon: Layers,
-    accentBar: 'from-[#F3EDE6]/80 via-[#D4846A] to-[#9B938C]/60',
-    stats: [
+    num: '03',
+    code: '03 / RETAINING RING ADVANCE',
+    mechanicalState: 'RING CALIBRATION',
+    range: '24–37%',
+    progress: 0.30,
+    title: 'Outer retaining ring moves forward.',
+    desc: 'The brushed-titanium retaining collar advances and indexes its engraved radial scale, registering native spatial resolution before detector preprocessing.',
+    specs: [
+      { label: 'Component', value: 'Titanium Ring' },
+      { label: 'Indexing', value: 'Radial Calibration' },
+      { label: 'Resolution', value: 'Native Pixels' },
+      { label: 'Integrity', value: 'Lossless Path' },
+    ],
+  },
+  {
+    num: '04',
+    code: '04 / OPTICAL LAYER SEPARATION',
+    mechanicalState: 'GLASS DOUBLET SPLIT',
+    range: '37–50%',
+    progress: 0.44,
+    title: 'Transparent optical layers separate.',
+    desc: 'Primary convex glass and secondary lens doublets decouple along the optical axis—mirroring separation into RGB pixel strata, 2D FFT spectra, and ELA compression planes.',
+    specs: [
+      { label: 'Components', value: 'Dual Glass Layers' },
       { label: 'Spatial', value: 'RGB + 2D FFT' },
-      { label: 'Temporal', value: 'Keyframes' },
-      { label: 'Acoustic', value: 'Mel / Waveform' },
-      { label: 'Status', value: 'Separated' },
+      { label: 'Document', value: 'Classical ELA' },
+      { label: 'Temporal', value: 'Keyframe Stream' },
     ],
   },
   {
-    icon: Cpu,
-    accentBar: 'from-[#D4846A] via-[#D4846A]/70 to-[#F3EDE6]/60',
-    stats: [
-      { label: 'Vision', value: 'ViT · CLIP · DINO' },
-      { label: 'Voice', value: 'Wav2Vec2' },
-      { label: 'Document', value: 'ELA Screening' },
-      { label: 'Status', value: 'Inspecting' },
+    num: '05',
+    code: '05 / COPPER CORE REVEAL',
+    mechanicalState: 'COPPER ELEMENT ACTIVE',
+    range: '50–63%',
+    progress: 0.56,
+    title: 'Copper optical element is revealed.',
+    desc: 'The translucent rose-copper internal element illuminates as Vision Transformer, CLIP, Wav2Vec2, and spectral engines inspect potential synthetic artifacts.',
+    specs: [
+      { label: 'Component', value: 'Rose-Copper Core' },
+      { label: 'Vision', value: 'ViT · CLIP · FFT' },
+      { label: 'Acoustic', value: 'Wav2Vec2 Voice' },
+      { label: 'Explainability', value: 'Grad-CAM Map' },
     ],
   },
   {
-    icon: Scale,
-    accentBar: 'from-[#F3EDE6]/70 via-[#D4846A] to-[#D4846A]/80',
-    stats: [
+    num: '06',
+    code: '06 / INTERNAL MECHANICS',
+    mechanicalState: 'SENSOR & BARREL',
+    range: '63–76%',
+    progress: 0.70,
+    title: 'Internal mechanical assembly becomes visible.',
+    desc: 'The central silicon sensor assembly and helicoid inner barrel open behind the copper core, exposing cross-modal correlation and localized confidence calibration.',
+    specs: [
+      { label: 'Components', value: 'Sensor + Inner Barrel' },
       { label: 'Fusion', value: 'Cross-Modal' },
-      { label: 'Queue', value: 'Priority' },
-      { label: 'Research', value: 'UNODC / BNS' },
-      { label: 'Status', value: 'Correlated' },
+      { label: 'Triage', value: 'Priority Queue' },
+      { label: 'Bounds', value: 'Confidence Bands' },
     ],
   },
   {
-    icon: FileCheck2,
-    accentBar: 'from-[#D4846A] via-[#F3EDE6]/70 to-[#D4846A]',
-    stats: [
-      { label: 'Evidence', value: 'BSA §63 Ref' },
-      { label: 'Filing', value: 'Worksheet' },
-      { label: 'Audit', value: 'Logged' },
-      { label: 'Status', value: 'Sealed' },
+    num: '07',
+    code: '07 / COMPLETE EXPLODED VIEW',
+    mechanicalState: 'FULL 8-PART CUTAWAY',
+    range: '76–88%',
+    progress: 0.82,
+    title: 'Complete exploded view.',
+    desc: 'All eight optical and mechanical assemblies suspend cleanly along the shared axis—mapping every model score, visual heatmap, and statutory legal reference side by side.',
+    specs: [
+      { label: 'Depth', value: '8-Assembly Cutaway' },
+      { label: 'Legal Ref', value: 'BNS · IT Act · BSA' },
+      { label: 'Global Ref', value: 'UNODC SHERLOC' },
+      { label: 'Review', value: 'Human-Verified' },
+    ],
+  },
+  {
+    num: '08',
+    code: '08 / LOCKED REASSEMBLY',
+    mechanicalState: 'SEALED EVIDENCE',
+    range: '88–100%',
+    progress: 0.96,
+    title: 'All components return to assembled positions.',
+    desc: 'Every optical ring, glass layer, copper core, and chassis element glides smoothly back into lock—sealing per-model findings, hashes, and complaint worksheets for audit.',
+    specs: [
+      { label: 'State', value: 'Locked & Reassembled' },
+      { label: 'Traceability', value: 'Audit History' },
+      { label: 'Evidence Ref', value: 'BSA 2023 §63' },
+      { label: 'Export', value: 'Worksheet / JSON' },
     ],
   },
 ];
 
-const FLUID_EASE = [0.16, 1, 0.3, 1];
+// Scroll progress at which each stage after the first begins (matches getSceneIndexForProgress)
+const STAGE_BOUNDS = [0.12, 0.24, 0.37, 0.5, 0.63, 0.76, 0.88];
 
-const STAGE_CARD_VARIANTS = {
-  enter: (dir) => ({
-    opacity: 0,
-    y: dir >= 0 ? 18 : -18,
-    scale: 0.985,
-  }),
-  center: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.44,
-      ease: FLUID_EASE,
-    },
-  },
-  exit: (dir) => ({
-    opacity: 0,
-    y: dir >= 0 ? -14 : 14,
-    scale: 0.988,
-    transition: {
-      duration: 0.28,
-      ease: [0.4, 0, 1, 1],
-    },
-  }),
-};
+function getSceneIndexForProgress(p) {
+  if (p < 0.12) return 0;
+  if (p < 0.24) return 1;
+  if (p < 0.37) return 2;
+  if (p < 0.50) return 3;
+  if (p < 0.63) return 4;
+  if (p < 0.76) return 5;
+  if (p < 0.88) return 6;
+  return 7;
+}
+
+const FLUID_EASE = [0.22, 1, 0.36, 1];
 
 /**
- * Below-the-fold 2-column interactive ProofyX Core™ 6-stage showcase:
- * Gliding selector rail on the left + overlapping fluid smoked-glass detail card on the right.
+ * Scroll-Driven 8-Stage Exploded Optical Instrument Experience.
+ * Uses a native sticky pinned desktop track (460vh) coupled to GSAP ScrollTrigger
+ * (zero scroll hijacking, deterministic forward & reverse scrubbing) and a clean
+ * non-pinned interactive stage selector on tablet/mobile (<1024px).
  */
-export default function ForensicStageDeck({ scenes, activeScene, onSelectScene }) {
-  const total = scenes.length;
-  const active = scenes[activeScene] || scenes[0];
-  const spec = STAGE_SPECS[activeScene] || STAGE_SPECS[0];
-  const ActiveIcon = spec.icon;
+export default function ForensicStageDeck({ activeScene: controlledScene, onSelectScene }) {
+  const [localScene, setLocalScene] = useState(0);
+  const activeScene = typeof controlledScene === 'number' ? controlledScene : localScene;
 
-  const prevSceneRef = useRef(activeScene);
-  const directionRef = useRef(1);
-  if (prevSceneRef.current !== activeScene) {
-    directionRef.current = activeScene > prevSceneRef.current ? 1 : -1;
-  }
-  useEffect(() => {
-    prevSceneRef.current = activeScene;
-  }, [activeScene]);
+  const trackRef = useRef(null);
+  const scrollProgressRef = useRef(0.0);
+  const progressBarRef = useRef(null);
+  const progressPctRef = useRef(null);
+  const activeIdxRef = useRef(0);
 
   const reducedMotion =
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const supportsInView = typeof IntersectionObserver !== 'undefined';
 
-  const goPrev = useCallback(() => {
-    onSelectScene((activeScene - 1 + total) % total);
-  }, [activeScene, total, onSelectScene]);
-
-  const goNext = useCallback(() => {
-    onSelectScene((activeScene + 1) % total);
-  }, [activeScene, total, onSelectScene]);
-
-  const handleRailKeyDown = useCallback(
-    (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        goNext();
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        goPrev();
+  const setSceneIndex = useCallback(
+    (idx) => {
+      activeIdxRef.current = idx;
+      if (typeof onSelectScene === 'function') {
+        onSelectScene(idx);
+      } else {
+        setLocalScene(idx);
       }
     },
-    [goNext, goPrev]
+    [onSelectScene],
   );
+
+  // Desktop scroll-linked exploded progression via GSAP ScrollTrigger (reversible)
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+
+    if (reducedMotion) return undefined;
+
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    if (!desktopQuery.matches) return undefined;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: track,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        onUpdate: (self) => {
+          const p = self.progress;
+          scrollProgressRef.current = p;
+          track.style.setProperty('--deck-p', p.toFixed(3));
+
+          const pct = Math.round(p * 100);
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleX(${Math.max(0.03, p)})`;
+          }
+          if (progressPctRef.current) {
+            progressPctRef.current.textContent = `${String(pct).padStart(2, '0')}%`;
+          }
+
+          const nextIdx = getSceneIndexForProgress(p);
+          if (nextIdx !== activeIdxRef.current) {
+            setSceneIndex(nextIdx);
+          }
+        },
+      });
+    }, track);
+
+    return () => ctx.revert();
+  }, [reducedMotion, setSceneIndex]);
+
+  // Jump cleanly to any stage (scrolls pinned track on desktop; updates progress directly on mobile)
+  const handleJumpStage = useCallback(
+    (idx) => {
+      const target = EXPLODED_SCENES[idx];
+      if (!target) return;
+      setSceneIndex(idx);
+      scrollProgressRef.current = target.progress;
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${Math.max(0.03, target.progress)})`;
+      }
+      if (progressPctRef.current) {
+        progressPctRef.current.textContent = `${String(Math.round(target.progress * 100)).padStart(2, '0')}%`;
+      }
+
+      const track = trackRef.current;
+      const isDesktop =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(min-width: 1024px)').matches;
+
+      if (isDesktop && track) {
+        const rect = track.getBoundingClientRect();
+        const absTop = rect.top + window.scrollY;
+        const scrollable = Math.max(0, track.offsetHeight - window.innerHeight);
+        if (scrollable > 0) {
+          window.scrollTo({
+            top: absTop + scrollable * target.progress,
+            behavior: reducedMotion ? 'auto' : 'smooth',
+          });
+        }
+      }
+    },
+    [reducedMotion, setSceneIndex],
+  );
+
+  const total = EXPLODED_SCENES.length;
+  const active = EXPLODED_SCENES[activeScene] || EXPLODED_SCENES[0];
+  const goPrev = () => handleJumpStage((activeScene - 1 + total) % total);
+  const goNext = () => handleJumpStage((activeScene + 1) % total);
 
   return (
     <section
       id="telemetry"
-      className="relative bg-[#0B0A0A] py-20 lg:py-24 border-b border-[#F3EDE6]/[0.08] overflow-hidden"
+      ref={trackRef}
+      className="relative z-10 bg-[#0B0A0A] border-b border-[#F3EDE6]/[0.10] lg:h-[460vh]"
     >
-      {/* Subtle rose-copper ambient wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle 480px at 82% 24%, rgba(212, 132, 106, 0.08) 0%, transparent 70%)',
-        }}
-      />
+      {/* Pinned Desktop Stage (natural flow on mobile/tablet — zero scroll hijacking) */}
+      <div className="lg:sticky lg:top-0 lg:h-screen flex items-center overflow-hidden py-16 lg:py-0">
+        {/* Subtle controlled rose-copper ambient key glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 46% 50% at calc(60% + var(--deck-p, 0) * 14%) calc(54% - var(--deck-p, 0) * 8%), rgba(212, 132, 106, 0.11) 0%, rgba(182, 108, 67, 0.04) 42%, transparent 72%)',
+          }}
+        />
 
-      <motion.div
-        initial={reducedMotion || !supportsInView ? false : { opacity: 0, y: 20 }}
-        animate={!supportsInView ? { opacity: 1, y: 0 } : undefined}
-        whileInView={supportsInView ? { opacity: 1, y: 0 } : undefined}
-        viewport={{ once: true, amount: 0.16 }}
-        transition={reducedMotion || !supportsInView ? { duration: 0 } : { duration: 0.65, ease: FLUID_EASE }}
-        className="relative z-10 lp-container space-y-10"
-      >
-        {/* Section Heading + Prev/Next Step Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="max-w-2xl space-y-2.5">
-            <h2 className="lp-font-ui text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#F3EDE6]">
-              From raw upload to sealed, court-structured intelligence.
-            </h2>
-            <p className="text-sm text-[#9B938C] leading-relaxed">
-              Inspect each stage of the ProofyX verification sequence. Every asset passes through cryptographic hashing, multi-band decomposition, independent neural inspection, and cross-modal correlation.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-shrink-0">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous pipeline stage"
-              className="w-11 h-11 md:w-9 md:h-9 rounded-full lp-smoked-glass hover:border-[#D4846A]/60 text-[#F3EDE6] flex items-center justify-center transition-colors"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <span className="lp-font-mono text-xs text-[#9B938C] tabular-nums px-2">
-              {active.num} / {String(total).padStart(2, '0')}
-            </span>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next pipeline stage"
-              className="w-11 h-11 md:w-9 md:h-9 rounded-full lp-smoked-glass hover:border-[#D4846A]/60 text-[#F3EDE6] flex items-center justify-center transition-colors"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-
-        {/* 2-Column Interactive Split: Gliding Selector Rail (Left) + Overlapping Smoked-Glass Card (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left: Stage Selector Rail with shared layoutId highlight */}
-          <div
-            role="tablist"
-            aria-label="Forensic Core pipeline stages"
-            onKeyDown={handleRailKeyDown}
-            className="lg:col-span-5 flex flex-col gap-2.5"
+        {/* Oversized stage numeral: decorative depth cue that changes with each stage */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={`ghost-${active.num}`}
+            aria-hidden="true"
+            initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: -24 }}
+            transition={{ duration: 0.45, ease: FLUID_EASE }}
+            className="pointer-events-none select-none absolute left-[1.5%] top-[7%] hidden min-[1700px]:block font-mono font-bold leading-none text-[#F3EDE6]/[0.03] text-[11vw] tracking-[-0.06em]"
           >
-            {scenes.map((scene, idx) => {
-              const isSelected = idx === activeScene;
-              const ItemIcon = (STAGE_SPECS[idx] || STAGE_SPECS[0]).icon;
-              return (
-                <button
-                  key={scene.num}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => onSelectScene(idx)}
-                  className="relative group w-full text-left px-4 py-3.5 rounded-2xl border border-[#F3EDE6]/[0.08] bg-[#161312]/45 hover:bg-[#161312]/80 transition-colors flex items-center justify-between gap-3 overflow-hidden"
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="forensic-stage-active-pill"
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 320, damping: 32, mass: 0.8 }
-                      }
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-2xl bg-[#161312] border border-[#D4846A]/80 shadow-[0_0_26px_rgba(212,132,106,0.14)]"
-                    />
-                  )}
+            {active.num}
+          </motion.span>
+        </AnimatePresence>
 
-                  <div className="relative z-10 flex items-center gap-3.5 min-w-0">
-                    <span
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center border flex-shrink-0 transition-colors duration-300 ${
-                        isSelected
-                          ? 'bg-[#D4846A]/15 border-[#D4846A]/60 text-[#D4846A]'
-                          : 'bg-[#0B0A0A]/80 border-[#F3EDE6]/[0.08] text-[#9B938C] group-hover:text-[#F3EDE6]'
-                      }`}
-                    >
-                      <ItemIcon size={15} />
-                    </span>
-                    <div className="min-w-0">
-                      <span
-                        className={`block lp-font-mono text-[11px] tracking-[0.14em] uppercase transition-colors duration-300 ${
-                          isSelected ? 'text-[#D4846A]' : 'text-[#9B938C]'
-                        }`}
-                      >
-                        Stage {scene.num}
-                      </span>
-                      <p
-                        className={`lp-font-ui text-sm font-semibold transition-colors duration-300 ${
-                          isSelected ? 'text-[#F3EDE6]' : 'text-[#F3EDE6]/80 group-hover:text-[#F3EDE6]'
-                        }`}
-                      >
-                        {scene.title}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`relative z-10 lp-font-mono text-[11px] tabular-nums px-2.5 py-1 rounded-full border flex-shrink-0 transition-colors duration-300 ${
-                      isSelected
-                        ? 'bg-[#D4846A]/15 border-[#D4846A]/50 text-[#F3EDE6]'
-                        : 'bg-[#0B0A0A]/60 border-[#F3EDE6]/[0.08] text-[#9B938C]'
-                    }`}
-                  >
-                    {scene.range}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right: Full-Width Smoked-Glass Detail Card (overlapping cross-glide, no dead-air wait) */}
-          <div className="lg:col-span-7 relative flex">
-            <div className="relative w-full rounded-2xl lp-smoked-glass border border-[#D4846A]/50 overflow-hidden shadow-[0_24px_56px_rgba(0,0,0,0.65)] flex flex-col justify-between">
-              {/* Continuous Stage Progress Bar */}
-              <div className="w-full h-[2px] bg-[#F3EDE6]/[0.06] overflow-hidden">
-                <motion.div
-                  animate={{ scaleX: (activeScene + 1) / total }}
-                  transition={reducedMotion ? { duration: 0 } : { duration: 0.5, ease: FLUID_EASE }}
-                  style={{ transformOrigin: 'left center', willChange: 'transform' }}
-                  className="w-full h-full bg-gradient-to-r from-[#D4846A]/70 via-[#D4846A] to-[#F3EDE6]"
-                />
+        <div className="relative z-10 lp-container w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Column (5 cols): Editorial Storytelling Annotations + 8-Stage Index */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-mono text-xs text-[#D4846A]">
+                  Interactive WebGL Exploded View
+                </span>
+                <span className="font-mono text-[11px] text-[#9B938C] tabular-nums">
+                  SCROLL <strong ref={progressPctRef} className="text-[#F3EDE6]">00%</strong>
+                </span>
               </div>
 
-              <AnimatePresence mode="popLayout" custom={directionRef.current} initial={false}>
-                <motion.div
-                  key={active.num}
-                  custom={directionRef.current}
-                  variants={reducedMotion ? undefined : STAGE_CARD_VARIANTS}
-                  initial={reducedMotion ? false : 'enter'}
-                  animate="center"
-                  exit={reducedMotion ? undefined : 'exit'}
-                  style={{ willChange: 'transform, opacity' }}
-                  className="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-6"
-                >
-                  {/* Card Header */}
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="w-10 h-10 rounded-xl bg-[#0B0A0A] border border-[#D4846A]/55 text-[#D4846A] flex items-center justify-center flex-shrink-0">
-                          <ActiveIcon size={18} />
-                        </span>
-                        <div>
-                          <p className="lp-font-mono text-[11px] uppercase tracking-[0.18em] text-[#D4846A]">
-                            {active.label}
-                          </p>
-                          <h3 className="lp-font-ui text-2xl sm:text-[28px] font-semibold tracking-[-0.02em] text-[#F3EDE6]">
-                            {active.title}
-                          </h3>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="lp-font-mono text-[11px] px-3 py-1 rounded-full bg-[#0B0A0A]/80 border border-[#D4846A]/45 text-[#F3EDE6] tabular-nums">
-                          {active.range}
-                        </span>
-                        <span className="lp-font-mono text-[11px] font-semibold px-3 py-1 rounded-full bg-[#F3EDE6] text-[#0B0A0A] tabular-nums">
-                          {active.num}/{String(total).padStart(2, '0')}
-                        </span>
-                      </div>
+              {/* Dynamic Editorial Stage Annotation (never covers the 3D instrument) */}
+              <div className="min-h-[190px] sm:min-h-[205px]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={active.num}
+                    initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+                    transition={{ duration: 0.26, ease: FLUID_EASE }}
+                    className="space-y-3.5"
+                  >
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="font-mono text-xs font-medium text-[#D4846A] tracking-[0.14em]">
+                        {active.code}
+                      </span>
+                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#161312] border border-[#F3EDE6]/[0.10] text-[#9B938C]">
+                        {active.mechanicalState}
+                      </span>
                     </div>
 
-                    {/* Narrative Description — full readability, zero clamping */}
-                    <p className="text-sm sm:text-[15px] text-[#9B938C] leading-relaxed rounded-xl bg-[#0B0A0A]/70 border border-[#F3EDE6]/[0.08] px-4 py-3.5">
+                    <h2 className="font-sans text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[-0.025em] leading-[1.12] text-[#F3EDE6]">
+                      {active.title}
+                    </h2>
+
+                    <p className="font-sans text-sm sm:text-[15px] text-[#9B938C] leading-relaxed">
                       {active.desc}
                     </p>
-                  </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-                  {/* Expanded 2x2 Telemetry Metadata Cells — staggered micro-entrance, zero ellipsis */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {spec.stats.map((st, idx) => (
-                      <motion.div
-                        key={st.label}
-                        initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={
-                          reducedMotion
-                            ? { duration: 0 }
-                            : { duration: 0.34, delay: 0.04 + idx * 0.035, ease: FLUID_EASE }
-                        }
-                        className="flex items-center justify-between gap-4 px-4 py-3.5 rounded-xl bg-[#0B0A0A]/85 border border-[#F3EDE6]/[0.08]"
-                      >
-                        <span className="lp-font-mono text-[11px] uppercase tracking-[0.14em] text-[#9B938C] flex-shrink-0">
-                          {st.label}
-                        </span>
-                        <span className="lp-font-mono text-xs sm:text-[13px] font-semibold text-[#F3EDE6] text-right whitespace-normal break-words">
-                          {st.value}
-                        </span>
-                      </motion.div>
-                    ))}
-                  </div>
-
-                  {/* Card Footer: Brand Stamp + Interactive Dot Stepper */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#F3EDE6]/[0.08]">
-                    <span className="lp-font-mono text-[11px] tracking-[0.18em] uppercase text-[#D4846A]">
-                      PROOFYX CORE™ · STAGE TELEMETRY
+              {/* Clean 2x2 Architectural Spec Readout */}
+              <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[#F3EDE6]/[0.10]">
+                {active.specs.map((st) => (
+                  <div key={st.label} className="px-3.5 py-2.5 rounded-lg bg-[#161312] border border-[#F3EDE6]/[0.08]">
+                    <span className="block text-xs text-[#9B938C]">
+                      {st.label}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {scenes.map((scene, idx) => {
-                        const dotActive = idx === activeScene;
-                        return (
-                          <button
-                            key={scene.num}
-                            type="button"
-                            onClick={() => onSelectScene(idx)}
-                            aria-label={`Select Stage ${scene.num}: ${scene.title}`}
-                            className={`relative h-1.5 rounded-full transition-all duration-300 ease-out before:absolute before:content-[''] before:-inset-x-2 before:-inset-y-3 ${
-                              dotActive ? 'w-7 bg-[#D4846A]' : 'w-2 bg-[#F3EDE6]/20 hover:bg-[#D4846A]/60'
-                            }`}
-                          />
-                        );
-                      })}
-                    </div>
+                    <span className="block font-mono text-xs font-semibold text-[#F3EDE6] mt-0.5">
+                      {st.value}
+                    </span>
                   </div>
-                </motion.div>
-              </AnimatePresence>
+                ))}
+              </div>
+
+              {/* Compact 8-Stage Selector Strip + Scroll Progress Hairline */}
+              <div className="space-y-3 pt-2">
+                <div className="relative w-full h-[2px] bg-[#F3EDE6]/[0.10] rounded-full">
+                  <div className="absolute inset-0 rounded-full overflow-hidden">
+                    <div
+                      ref={progressBarRef}
+                      className="h-full w-full bg-gradient-to-r from-[#B66C43] to-[#D4846A] will-change-transform"
+                      style={{ transformOrigin: 'left center', transform: 'scaleX(0.05)' }}
+                    />
+                  </div>
+                  {STAGE_BOUNDS.map((b) => (
+                    <span
+                      key={b}
+                      aria-hidden="true"
+                      className="absolute top-1/2 w-px h-2 -translate-y-1/2 bg-[#F3EDE6]/25"
+                      style={{ left: `${b * 100}%` }}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div role="tablist" aria-label="Optical instrument exploded stages" className="flex items-center gap-1 sm:flex-wrap">
+                    {EXPLODED_SCENES.map((s, idx) => {
+                      const selected = idx === activeScene;
+                      return (
+                        <button
+                          key={s.num}
+                          type="button"
+                          role="tab"
+                          aria-selected={selected}
+                          onClick={() => handleJumpStage(idx)}
+                          className={`px-1.5 sm:px-2 py-1.5 rounded-md font-mono text-[11px] tabular-nums border transition-colors ${
+                            selected
+                              ? 'bg-[#201C19] border-[#D4846A]/65 text-[#F3EDE6]'
+                              : 'bg-[#161312]/70 border-[#F3EDE6]/[0.08] text-[#9B938C] hover:text-[#F3EDE6] hover:border-[#F3EDE6]/20'
+                          }`}
+                        >
+                          {s.num}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      aria-label="Previous stage"
+                      className="w-8 h-8 rounded-md bg-[#161312] border border-[#F3EDE6]/[0.10] hover:border-[#D4846A]/60 text-[#F3EDE6] flex items-center justify-center transition-colors"
+                    >
+                      <ChevronLeft size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      aria-label="Next stage"
+                      className="w-8 h-8 rounded-md bg-[#161312] border border-[#F3EDE6]/[0.10] hover:border-[#D4846A]/60 text-[#F3EDE6] flex items-center justify-center transition-colors"
+                    >
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column (7 cols): Dominant Scroll-Controlled 8-Assembly 3D Exploded Instrument */}
+            <div className="lg:col-span-7 relative">
+              <div className="relative w-full h-[320px] sm:h-[420px] lg:h-[540px]">
+                {/* Optical-instrument reticle corners */}
+                {['top-0 left-0 border-t border-l', 'top-0 right-0 border-t border-r', 'bottom-0 left-0 border-b border-l', 'bottom-0 right-0 border-b border-r'].map((c) => (
+                  <span key={c} aria-hidden="true" className={`pointer-events-none absolute w-4 h-4 border-[#D4846A]/50 ${c}`} />
+                ))}
+                <Suspense
+                  fallback={
+                    <img
+                      src={PROOFYX_MEDIA.explodedSupporting.poster}
+                      alt={PROOFYX_MEDIA.explodedSupporting.alt}
+                      className="w-full h-full object-contain bg-[#0B0A0A] opacity-90 rounded-2xl"
+                    />
+                  }
+                >
+                  <ExplodedOpticalCore3D
+                    progressRef={scrollProgressRef}
+                    poster={PROOFYX_MEDIA.explodedSupporting.poster}
+                  />
+                </Suspense>
+
+                {/* Minimal instrumentation index footer */}
+                <div className="pointer-events-none absolute bottom-2 inset-x-2 flex items-center justify-between text-xs text-[#9B938C]">
+                  <span className="hidden sm:inline">8-ASSEMBLY WEBGL OPTICAL AXIS</span>
+                  <span className="text-[#D4846A]">
+                    STAGE {active.num}/08 · {active.mechanicalState}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

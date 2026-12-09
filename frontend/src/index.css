@@ -2,29 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── ProofyX — Obsidian Carbon, Warm Ivory & Rose-Copper Optical Theme ─── */
+/* ─── ProofyX — Industrial Obsidian (#0B0A0A), Warm Ivory (#F3EDE6) & Copper (#D4846A) ─── */
 :root {
-  /* Primary Brand Identity: Matte Obsidian Carbon (#080808) & Rose-Copper Light (#D89A7B) */
-  --bg-void:          #080808;
-  --bg-base:          #0E0E0D;
-  --bg-card:          #121211;
-  --bg-elevated:      #1A1918;
-  --bg-inset:         #0B0B0A;
+  --bg-void:          #0B0A0A;
+  --bg-base:          #110F0E;
+  --bg-card:          #161312;
+  --bg-elevated:      #201C19;
+  --bg-inset:         #0F0D0C;
 
-  --border-dim:       rgba(243, 238, 229, 0.10);
-  --border-mid:       rgba(243, 238, 229, 0.18);
-  --border-glow:      rgba(216, 154, 123, 0.55);
+  --border-dim:       rgba(243, 237, 230, 0.10);
+  --border-mid:       rgba(243, 237, 230, 0.18);
+  --border-glow:      rgba(212, 132, 106, 0.55);
 
-  --accent:           #D89A7B;
-  --accent-hover:     #E7B49A;
-  --accent-shadow:    #A66B4F;
-  --accent-dim:       rgba(216, 154, 123, 0.14);
-  --accent-glow:      rgba(216, 154, 123, 0.28);
-  --accent-2:         #8F2D2D;
+  --accent:           #D4846A;
+  --accent-hover:     #E2987F;
+  --accent-shadow:    #B66C43;
+  --accent-dim:       rgba(212, 132, 106, 0.14);
+  --accent-glow:      rgba(212, 132, 106, 0.28);
+  --accent-2:         #B66C43;
 
-  --text-1:           #F3EEE5;
-  --text-2:           #A39E95;
-  --text-3:           #8C877F;
+  --text-1:           #F3EDE6;
+  --text-2:           #9B938C;
+  --text-3:           #807872;
 
   --risk-clear:       #5FA382;
   --risk-clear-dim:   rgba(95, 163, 130, 0.14);
@@ -41,6 +40,25 @@
   --radius:           6px;
   --radius-lg:        10px;
   --radius-full:      9999px;
+
+  /* Typography tokens — Manrope (UI), Instrument Serif (editorial accent), IBM Plex Mono (forensic data) */
+  --font-sans:  'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --font-mono:  'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs:    0.75rem;
+  --text-sm:    0.875rem;
+  --text-base:  1rem;
+  --text-lg:    1.125rem;
+  --text-h3:    1.25rem;
+  --text-h2:    clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+  --text-h1:    clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+
+  --lh-tight:   1.05;
+  --lh-heading: 1.15;
+  --lh-body:    1.6;
+  --track-display: -0.03em;
+  --track-heading: -0.02em;
 
   font-size: 15px;
   color-scheme: dark;
@@ -96,7 +114,8 @@
     min-height: 100vh;
     background-color: var(--bg-void);
     color: var(--text-1);
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     line-height: 1.55;
@@ -320,12 +339,49 @@
 
   /* Section label */
   .label-tag {
-    font-size: 11px;
+    font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
     color: var(--text-3);
+  }
+
+  /* Editorial kicker above section headings: sentence case, accent colour, no pill or border */
+  .t-kicker {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--accent);
+  }
+
+  /* Display / section headings. Em segments switch to the editorial serif. */
+  .t-display {
+    font-size: var(--text-h1);
+    font-weight: 700;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--track-display);
+  }
+  .t-h2 {
+    font-size: var(--text-h2);
+    font-weight: 600;
+    line-height: var(--lh-heading);
+    letter-spacing: var(--track-heading);
+  }
+  .t-display em, .t-h2 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--accent);
+  }
+  /* Instrument Serif runs small on the x-height; lift it so it matches Manrope caps height. */
+  .t-display em { font-size: 1.08em; }
+  .t-h2 em { font-size: 1.1em; }
+
+  /* Forensic metadata: hashes, scores, timestamps */
+  .t-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
 
   /* Champagne-Gold Optical Scanner Sweep */
@@ -376,9 +432,9 @@
 
 /* ─── Utilities ───────────────────────────────────────────────────── */
 @layer utilities {
-  .font-display { font-family: 'Instrument Serif', Georgia, serif; }
-  .font-serif   { font-family: 'Instrument Serif', Georgia, serif; }
-  .font-mono    { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .font-display { font-family: var(--font-serif); }
+  .font-serif   { font-family: var(--font-serif); }
+  .font-mono    { font-family: var(--font-mono); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }

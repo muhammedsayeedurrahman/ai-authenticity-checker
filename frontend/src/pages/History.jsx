@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, Filter, Image, Film, Mic, Layers, ChevronRight } from 'lucide-react';
+import { Clock, Filter, Image, Film, Mic, Layers, FileSearch, ChevronRight } from 'lucide-react';
 import { getRiskColorRaw, normalizeScore } from '../utils/risk';
 import { formatShortDateTime } from '../utils/format';
 import useForensicStore from '../store/useForensicStore';
@@ -10,10 +11,11 @@ import ScoreBar from '../components/ScoreBar';
 import RiskBadge from '../components/RiskBadge';
 
 const MEDIA_ICONS = {
-  image:      <Image  size={14} className="text-accent" />,
-  video:      <Film   size={14} className="text-accent" />,
-  audio:      <Mic    size={14} className="text-accent" />,
-  multimodal: <Layers size={14} className="text-accent" />,
+  image:      <Image      size={14} className="text-accent" />,
+  video:      <Film       size={14} className="text-accent" />,
+  audio:      <Mic        size={14} className="text-accent" />,
+  document:   <FileSearch size={14} className="text-accent" />,
+  multimodal: <Layers     size={14} className="text-accent" />,
 };
 
 // Friendly labels for the backend's `fusion_mode` — different modes can score
@@ -94,15 +96,25 @@ function DetailPanel({ detail }) {
         </div>
       )}
 
-      {/* Processing time */}
-      {detail.processing_time_ms > 0 && (
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-text-3">Processing Time</span>
-          <span className="text-sm font-mono text-text-2">
-            {(detail.processing_time_ms / 1000).toFixed(2)}s
-          </span>
-        </div>
-      )}
+      {/* Processing time & cryptographic digest */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+        {detail.processing_time_ms > 0 && (
+          <div className="flex items-center gap-2">
+            <span className="text-text-3">Processing Time</span>
+            <span className="font-mono text-text-2">
+              {(detail.processing_time_ms / 1000).toFixed(2)}s
+            </span>
+          </div>
+        )}
+        {(detail.file_hash || detail.sha256) && (
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-text-3">SHA-256</span>
+            <span className="font-mono text-text-2 truncate max-w-[260px]" title={detail.file_hash || detail.sha256}>
+              {detail.file_hash || detail.sha256}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -201,8 +213,10 @@ function DetailContent({ loading, detail }) {
 
 export default function History() {
   const { history, historyTotal, isHistoryLoading, historyError, fetchHistory } = useForensicStore();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedCaseId = searchParams.get('case');
   const [filter, setFilter] = useState('all');
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useState(50);
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -212,13 +226,7 @@ export default function History() {
     fetchHistory(limit, filter === 'all' ? null : filter);
   }, [fetchHistory, filter, limit]);
 
-  const handleViewDetail = async (id) => {
-    if (selectedId === id) {
-      setSelectedId(null);
-      activeIdRef.current = null;
-      setDetail(null);
-      return;
-    }
+  const loadDetailById = useCallback(async (id) => {
     setSelectedId(id);
     activeIdRef.current = id;
     setDetail(null);
@@ -226,7 +234,7 @@ export default function History() {
     try {
       const result = await forensicApi.getAnalysis(id);
       if (activeIdRef.current === id) {
-        setDetail(result.data);
+        setDetail(result.data || result);
       }
     } catch {
       if (activeIdRef.current === id) {
@@ -237,6 +245,32 @@ export default function History() {
         setDetailLoading(false);
       }
     }
+  }, []);
+
+  // Auto-select and load investigation when navigated with ?case=<id>
+  useEffect(() => {
+    if (!requestedCaseId) return;
+    if (String(activeIdRef.current) === String(requestedCaseId)) return;
+    const match = history.find((item) => String(item.id) === String(requestedCaseId));
+    loadDetailById(match ? match.id : requestedCaseId);
+  }, [requestedCaseId, history, loadDetailById]);
+
+  const handleViewDetail = async (id) => {
+    if (String(selectedId) === String(id)) {
+      setSelectedId(null);
+      activeIdRef.current = null;
+      setDetail(null);
+      if (requestedCaseId) {
+        const next = new URLSearchParams(searchParams);
+        next.delete('case');
+        setSearchParams(next, { replace: true });
+      }
+      return;
+    }
+    const next = new URLSearchParams(searchParams);
+    next.set('case', String(id));
+    setSearchParams(next, { replace: true });
+    await loadDetailById(id);
   };
 
   return (
@@ -257,6 +291,7 @@ export default function History() {
               <option value="image">Image</option>
               <option value="video">Video</option>
               <option value="audio">Audio</option>
+              <option value="document">Document</option>
               <option value="multimodal">Multimodal</option>
             </select>
           </div>
@@ -344,7 +379,7 @@ export default function History() {
                 {['Time', 'Type', 'File', 'Risk', 'Verdict', 'Confidence', ''].map((h) => (
                   <th
                     key={h}
-                    className="px-4 py-3 text-xs uppercase tracking-wide text-text-3"
+                    className="px-4 py-3 text-xs tracking-wide text-text-3"
                   >
                     {h}
                   </th>

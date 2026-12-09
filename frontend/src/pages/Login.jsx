@@ -38,7 +38,7 @@ export default function Login() {
 
         {/* Email */}
         <div>
-          <label htmlFor="email" className="block text-xs font-semibold mb-1.5 uppercase tracking-wider text-text-2">
+          <label htmlFor="email" className="block text-xs font-semibold mb-1.5 text-text-2">
             Email
           </label>
           <div className="relative">
@@ -58,7 +58,7 @@ export default function Login() {
         {/* Password */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wider text-text-2">
+            <label htmlFor="password" className="block text-xs font-semibold text-text-2">
               Password
             </label>
             <Link to="/forgot-password" className="text-[11px] text-accent hover:underline">

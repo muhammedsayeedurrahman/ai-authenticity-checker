@@ -65,6 +65,7 @@ const useForensicStore = create((set) => ({
   history: [],
   historyTotal: 0,
   isHistoryLoading: false,
+  hasFetchedHistory: false,
   historyError: null,
 
   // Per-page analysis state (persists across navigation)
@@ -241,9 +242,14 @@ const useForensicStore = create((set) => ({
         history: data.data || [],
         historyTotal: data.total || 0,
         isHistoryLoading: false,
+        hasFetchedHistory: true,
       });
     } catch (error) {
-      set({ historyError: extractError(error), isHistoryLoading: false });
+      set({
+        historyError: extractError(error),
+        isHistoryLoading: false,
+        hasFetchedHistory: true,
+      });
     }
   },
 }));

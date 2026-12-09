@@ -31,7 +31,7 @@ import RiskGauge from '../components/RiskGauge';
 import CybercrimeRiskAdvisory from '../components/CybercrimeRiskAdvisory';
 import ComplianceLabelBadge from '../components/ComplianceLabelBadge';
 import ScoreBar from '../components/ScoreBar';
-import SnakeLoader from '../components/SnakeLoader';
+import AnalysisStandbyPanel from '../components/AnalysisStandbyPanel';
 import { isFileAccepted } from '../utils/format';
 import { getRiskColorRaw, getRiskLevel } from '../utils/risk';
 
@@ -455,49 +455,26 @@ export default function ImageAnalysis() {
             </div>
           ) : !results ? (
             /* Futuristic Reference-Styled Empty Waiting State */
-            <div className="card p-8 min-h-[480px] flex flex-col items-center justify-center text-center relative overflow-hidden">
-              <div className="max-w-md space-y-5 relative z-10">
-                <div className="flex items-center justify-center">
-                  <SnakeLoader
-                    width={9}
-                    speed={90}
-                    playing={isAnalyzing}
-                    snakeColor="#D89A7B"
-                    appleColor="#F3EEE5"
-                    className="gap-[3px]"
-                    dotClassName="size-2 rounded-[2px]"
-                  />
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-black text-text-1">
-                    {isAnalyzing ? 'Running Deep Neural Verification…' : 'Forensic Intelligence Station Ready'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
-                    Upload an image on the left to activate multi-model neural verification, spatial Grad-CAM attention maps, and web cross-referencing.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-2 text-left">
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-semibold text-accent mb-1 flex items-center gap-1.5">
-                      <Layers size={13} /> Multi-Model Ensemble
-                    </div>
-                    <p className="text-[11px] text-text-2 leading-relaxed">
-                      Vision Transformer, CLIP, &amp; 2D FFT spectral verification.
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-semibold text-text-1 mb-1 flex items-center gap-1.5">
-                      <Sparkles size={13} className="text-accent" /> Grad-CAM Heatmap
-                    </div>
-                    <p className="text-[11px] text-text-2 leading-relaxed">
-                      Spatial heatmaps identifying synthetic generation artifacts.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AnalysisStandbyPanel
+              isAnalyzing={isAnalyzing}
+              stageIndex={3}
+              eyebrow="IMAGE FORENSICS · OPTICAL STANDBY"
+              analyzingTitle="Running Deep Neural Verification…"
+              readyTitle="Forensic Intelligence Station Ready"
+              description="Upload an image on the left to run multi-model neural verification, spatial Grad-CAM attention maps, and EXIF metadata inspection."
+              capabilities={[
+                {
+                  icon: Layers,
+                  title: 'Multi-Model Ensemble',
+                  desc: 'Vision Transformer, CLIP, & 2D FFT spectral verification.',
+                },
+                {
+                  icon: Eye,
+                  title: 'Grad-CAM Heatmap',
+                  desc: 'Spatial saliency overlays highlighting localized manipulation cues.',
+                },
+              ]}
+            />
           ) : (
             /* Results Hub */
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
@@ -516,7 +493,7 @@ export default function ImageAnalysis() {
                     <div className="flex items-center gap-2">
                       <span className="label-tag text-[11px]">Classification Verdict</span>
                       <span
-                        className="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                        className="text-xs px-2.5 py-0.5 rounded-full font-bold"
                         style={{
                           color: getRiskColorRaw(results.risk_percent),
                           backgroundColor: `${getRiskColorRaw(results.risk_percent)}15`,
@@ -526,7 +503,7 @@ export default function ImageAnalysis() {
                         {getRiskLevel(results.risk_percent)}
                       </span>
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
+                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-text-1 flex items-center gap-2.5">
                       {results.verdict === 'AI-GENERATED' ? (
                         <ShieldAlert className="text-rose-600 flex-shrink-0" size={30} />
                       ) : (
@@ -566,7 +543,7 @@ export default function ImageAnalysis() {
                     <span className="label-tag text-[11px]">{isFastMode ? 'Model Verdict' : 'Model Consensus'}</span>
                   </div>
                   <div>
-                    <div className="text-2xl font-black font-display text-text-1">
+                    <div className="text-2xl font-semibold tracking-[-0.02em] text-text-1">
                       {results.model_agreement || 'High'}
                     </div>
                     <p className="text-xs text-text-2 mt-1">

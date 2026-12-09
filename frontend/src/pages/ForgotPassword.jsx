@@ -52,7 +52,7 @@ export default function ForgotPassword() {
         </p>
 
         <div>
-          <label htmlFor="email" className="block text-xs font-semibold mb-1.5 uppercase tracking-wider text-text-2">
+          <label htmlFor="email" className="block text-xs font-semibold mb-1.5 text-text-2">
             Email
           </label>
           <div className="relative">

@@ -61,26 +61,58 @@ export default function OpticalTelemetryShowcase() {
   const [frameIdx, setFrameIdx] = useState(26);
   const [playing, setPlaying] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(true);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const sectionRef = useRef(null);
+  const scannerVideoRef = useRef(null);
+
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return undefined;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.05 },
+      { threshold: 0.35 },
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  // Synchronize full-motion Optical Scanner video with visibility & play/pause state
   useEffect(() => {
-    if (!playing || !isVisible || typeof window === 'undefined') return undefined;
-    const prefersReduced =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return undefined;
+    const video = scannerVideoRef.current;
+    if (!video || prefersReduced || videoFailed) return undefined;
+
+    if (playing && isVisible && !document.hidden) {
+      if (typeof video.play === 'function') {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } else if (typeof video.pause === 'function') {
+      video.pause();
+    }
+
+    const onVisibility = () => {
+      if (document.hidden && typeof video.pause === 'function') {
+        video.pause();
+      } else if (!document.hidden && playing && isVisible && typeof video.play === 'function') {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [playing, isVisible, prefersReduced, videoFailed]);
+
+  useEffect(() => {
+    if (!playing || !isVisible || prefersReduced || typeof window === 'undefined') return undefined;
 
     const timer = window.setInterval(() => {
       if (!document.hidden) {
@@ -89,7 +121,7 @@ export default function OpticalTelemetryShowcase() {
     }, 260);
 
     return () => window.clearInterval(timer);
-  }, [playing, isVisible]);
+  }, [playing, isVisible, prefersReduced]);
 
   const telemetry = useMemo(() => computeSignalsForFrame(frameIdx), [frameIdx]);
 
@@ -108,10 +140,10 @@ export default function OpticalTelemetryShowcase() {
         {/* Section Heading */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-2xl space-y-2.5">
-            <h2 className="lp-font-ui text-3xl sm:text-4xl font-semibold tracking-tight text-[#F3EEE5]">
+            <h2 className="t-h2 text-[#F3EDE6]">
               Inspect every frame, frequency band, and neural signal.
             </h2>
-            <p className="text-sm text-[#A39E95] leading-relaxed">
+            <p className="text-sm text-[#9B938C] leading-relaxed">
               Scrub the illustrative frame timeline below to observe how ProofyX surfaces localized spatial anomalies, per-model signal bars, and critical temporal windows.
             </p>
           </div>
@@ -124,16 +156,30 @@ export default function OpticalTelemetryShowcase() {
 
         {/* Cockpit Outer Frame */}
         <div className="lp-hud-panel overflow-hidden">
+          {/* Unmistakable Simulation Mode Disclosure (always visible on mobile & desktop) */}
+          <div
+            role="note"
+            className="px-4 py-2 bg-[#8F2D2D]/25 border-b border-[#D45B54]/40 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#F3C6C2]"
+          >
+            <span className="inline-flex items-center gap-2 font-semibold">
+              <AlertTriangle size={12} className="text-[#D45B54] flex-shrink-0" />
+              SIMULATION MODE — ILLUSTRATIVE DATA, NOT A LIVE FORENSIC ANALYSIS.
+            </span>
+            <Link to="/video" className="text-[#F3EEE5] underline hover:text-[#D89A7B]">
+              Run real scan →
+            </Link>
+          </div>
+
           {/* Cockpit Top Telemetry Header Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[#F3EEE5]/[0.1] bg-[#0D0D0C]">
             <div className="flex items-center gap-3">
               <span className="font-mono text-xs font-semibold tracking-[0.14em] text-[#F3EEE5]">
                 ProofyX
               </span>
-              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#7D776F]">
+              <span className="text-xs text-[#7D776F]">
                 AI FORENSICS
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#1A1918] border border-[#F3EEE5]/10 text-[#A39E95]">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#1A1918] border border-[#F3EEE5]/10 text-[#A39E95]">
                 Illustrative Telemetry
               </span>
             </div>
@@ -172,19 +218,34 @@ export default function OpticalTelemetryShowcase() {
           <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Left: OPTICAL SCANNER Viewport */}
             <div className="lg:col-span-7 rounded-lg border border-[#F3EEE5]/[0.1] bg-[#090908] flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#F3EEE5]/[0.08] text-[11px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
+              <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#F3EEE5]/[0.08] text-xs text-[#A39E95]">
                 <span>OPTICAL SCANNER</span>
                 <span className="text-[#D89A7B]">TELEMETRY ···</span>
               </div>
 
               <div className="relative flex-1 min-h-[270px] sm:min-h-[320px] lp-oxford-grid flex items-center justify-center overflow-hidden p-5">
-                {/* Base Media Render */}
+                {/* Full-Motion Optical Forensic Console Video (synced to play/pause & timeline scrub) */}
                 <img
                   src="/forensic-core-poster.jpg?v=2"
                   alt="ProofyX Optical Forensic Console target frame"
-                  className="absolute inset-0 w-full h-full object-cover opacity-55"
-                  style={{ filter: 'saturate(0.65) sepia(0.14) contrast(1.15)' }}
+                  className="absolute inset-0 w-full h-full object-cover opacity-70"
+                  style={{ filter: 'saturate(0.75) sepia(0.12) contrast(1.12)' }}
                 />
+                {!prefersReduced && !videoFailed && isVisible && (
+                  <video
+                    ref={scannerVideoRef}
+                    src="/forensic-core-hero.mp4?v=2"
+                    poster="/forensic-core-poster.jpg?v=2"
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    onError={() => setVideoFailed(true)}
+                    className="absolute inset-0 w-full h-full object-cover opacity-85"
+                    style={{ filter: 'saturate(0.78) sepia(0.10) contrast(1.10)' }}
+                    aria-label="ProofyX Optical Scanner full-motion forensic sequence"
+                  />
+                )}
                 <div
                   aria-hidden="true"
                   className="absolute inset-0"
@@ -260,7 +321,7 @@ export default function OpticalTelemetryShowcase() {
             <div className="lg:col-span-5 flex flex-col gap-4">
               {/* Top Right: TRUST SCORE Panel */}
               <div className="rounded-lg border border-[#F3EEE5]/[0.1] bg-[#0E0E0D] p-4 space-y-3">
-                <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
+                <div className="flex items-center justify-between text-xs text-[#A39E95]">
                   <span>TRUST SCORE</span>
                   <span className="text-[#8C877F]">···</span>
                 </div>
@@ -297,7 +358,7 @@ export default function OpticalTelemetryShowcase() {
 
                   {/* Status Banner */}
                   <div
-                    className={`flex-1 px-3.5 py-3 rounded-md border flex items-center justify-center gap-2 font-mono text-xs tracking-wider uppercase transition-colors ${
+                    className={`flex-1 px-3.5 py-3 rounded-md border flex items-center justify-center gap-2 text-xs transition-colors ${
                       telemetry.critical
                         ? 'bg-[#8F2D2D]/25 border-[#D45B54]/55 text-[#F3C6C2]'
                         : 'bg-[#18261F]/70 border-[#5FA382]/45 text-[#BCE3CF]'
@@ -320,7 +381,7 @@ export default function OpticalTelemetryShowcase() {
 
               {/* Bottom Right: NEURAL SIGNAL BARS */}
               <div className="flex-1 rounded-lg border border-[#F3EEE5]/[0.1] bg-[#0E0E0D] p-4 flex flex-col justify-between gap-4">
-                <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
+                <div className="flex items-center justify-between text-xs text-[#A39E95]">
                   <span>NEURAL SIGNAL BARS</span>
                   <span className="text-[#D89A7B]">TELEMETRY ···</span>
                 </div>
@@ -375,7 +436,7 @@ export default function OpticalTelemetryShowcase() {
           {/* Bottom Full-Width: FRAME TIMELINE SCRUBBER */}
           <div className="px-4 pb-4">
             <div className="rounded-lg border border-[#F3EEE5]/[0.1] bg-[#0B0B0A] p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em] text-[#A39E95]">
+              <div className="flex items-center justify-between text-xs text-[#A39E95]">
                 <span>FRAME TIMELINE SCRUBBER</span>
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 text-[#D45B54]">
@@ -415,6 +476,14 @@ export default function OpticalTelemetryShowcase() {
                       onClick={() => {
                         setPlaying(false);
                         setFrameIdx(f.idx);
+                        const v = scannerVideoRef.current;
+                        if (v && Number.isFinite(v.duration) && v.duration > 0) {
+                          try {
+                            v.currentTime = (f.idx / FRAME_COUNT) * v.duration;
+                          } catch {
+                            // Ignore transient seek errors
+                          }
+                        }
                       }}
                       aria-label={`Inspect frame ${f.idx + 1}`}
                       className="relative z-10 flex-1 h-full flex items-end justify-center group focus:outline-none"

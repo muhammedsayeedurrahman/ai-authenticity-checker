@@ -23,6 +23,8 @@ const History = lazy(() => import('./pages/History'));
 const SystemStatus = lazy(() => import('./pages/SystemStatus'));
 const Compliance = lazy(() => import('./pages/Compliance'));
 const LegalIntelligence = lazy(() => import('./pages/LegalIntelligence'));
+// Dev-only offline renderer for the landing films (see scripts/render_media.mjs)
+const CapturePage = import.meta.env.DEV ? lazy(() => import('./dev/CapturePage')) : null;
 
 function PageLoader() {
   return (
@@ -74,6 +76,7 @@ function App() {
           {/* Public Landing Page at root */}
           <Route path="/" element={<Landing />} />
           <Route path="/landing" element={<Navigate to="/" replace />} />
+          {CapturePage && <Route path="/__capture" element={<Suspense fallback={null}><CapturePage /></Suspense>} />}
 
           {/* Guest-only auth routes — redirect to /dashboard if already logged in */}
           <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />

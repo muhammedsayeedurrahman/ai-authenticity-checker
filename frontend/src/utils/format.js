@@ -33,7 +33,7 @@ export function formatShortDateTime(timestamp) {
 }
 
 /** Accepted file extensions per media type. */
-export const ACCEPTED_EXTENSIONS = {
+const ACCEPTED_EXTENSIONS = {
   image: ['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.tiff'],
   video: ['.mp4', '.avi', '.mov', '.mkv', '.webm'],
   audio: ['.wav', '.mp3', '.flac', '.ogg', '.m4a'],

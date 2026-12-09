@@ -21,14 +21,17 @@ function ChartTooltip({ active, payload }) {
         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
         {risk.toFixed(1)}% risk score
       </p>
+      <p className="text-[10px] text-text-3 mt-0.5">Click point to inspect case</p>
     </div>
   );
 }
 
-export default function RiskTrendChart({ history = [] }) {
+export default function RiskTrendChart({ history = [], onSelectCase }) {
   const data = [...history]
     .reverse()
     .map((item) => ({
+      id: item.id,
+      raw: item,
       time: formatShortDateTime(item.created_at || item.timestamp),
       file: item.file_name || item.media_type,
       risk: normalizeScore(item.risk_score),
@@ -61,11 +64,21 @@ export default function RiskTrendChart({ history = [] }) {
       ) : (
         <div className="h-[195px]">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 6, right: 8, left: -14, bottom: 0 }}>
+            <AreaChart
+              data={data}
+              margin={{ top: 6, right: 8, left: -14, bottom: 0 }}
+              onClick={(state) => {
+                const payload = state?.activePayload?.[0]?.payload;
+                if (payload?.raw && onSelectCase) {
+                  onSelectCase(payload.raw);
+                }
+              }}
+              style={{ cursor: onSelectCase ? 'pointer' : 'default' }}
+            >
               <defs>
                 <linearGradient id="riskTrendFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#C6A66A" stopOpacity={0.22} />
-                  <stop offset="100%" stopColor="#C6A66A" stopOpacity={0.0} />
+                  <stop offset="0%" stopColor="#D89A7B" stopOpacity={0.24} />
+                  <stop offset="100%" stopColor="#D89A7B" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--border-dim)" strokeDasharray="3 3" vertical={false} />
@@ -78,11 +91,11 @@ export default function RiskTrendChart({ history = [] }) {
               <Area
                 type="monotone"
                 dataKey="risk"
-                stroke="#C6A66A"
+                stroke="#D89A7B"
                 strokeWidth={2}
                 fill="url(#riskTrendFill)"
-                activeDot={{ r: 4, fill: '#C6A66A', stroke: 'var(--bg-card)', strokeWidth: 2 }}
-                animationDuration={700}
+                activeDot={{ r: 5, fill: '#D89A7B', stroke: 'var(--bg-card)', strokeWidth: 2 }}
+                animationDuration={600}
                 animationEasing="ease-out"
               />
             </AreaChart>

@@ -51,10 +51,10 @@ export default {
         'glow-amber': '0 0 0 3px var(--risk-caution-dim)',
       },
       fontFamily: {
-        sans:    ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        serif:   ['"Instrument Serif"', 'Georgia', 'serif'],
-        mono:    ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+        sans:    ['var(--font-sans)'],
+        serif:   ['var(--font-serif)'],
+        mono:    ['var(--font-mono)'],
+        display: ['var(--font-serif)'],
       },
       borderRadius: {
         DEFAULT: '6px',
