@@ -17,7 +17,7 @@ const TIERS = {
   },
 };
 
-/** Compact status pill for table rows — reuses VerdictCard's tier classification. */
+/** Compact status pill for table rows — uses classifyVerdict's tier classification. */
 export default function VerdictChip({ verdict, riskScore }) {
   if (!verdict) return null;
 

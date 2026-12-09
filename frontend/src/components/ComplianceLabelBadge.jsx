@@ -52,7 +52,7 @@ export default function ComplianceLabelBadge({ label }) {
         {label.sla_applies && <span>3-hour takedown SLA applies</span>}
       </div>
       {label.disclaimer && (
-        <p className="text-[10px] mt-2 italic text-text-3">
+        <p className="text-[11px] mt-2 italic text-text-3">
           {label.disclaimer}
         </p>
       )}

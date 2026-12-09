@@ -1,5 +1,5 @@
 /**
- * Shared forensic risk-level utilities (Dark Royal Obsidian & Champagne Gold palette).
+ * Shared forensic risk-level utilities (Matte Obsidian + Warm Ivory + Burnished Copper palette).
  */
 
 const HIGH_THRESHOLD = 70;
@@ -13,46 +13,32 @@ export function normalizeScore(score) {
   return Math.min(n, 100);
 }
 
-export function getRiskColor(pct) {
-  if (pct > HIGH_THRESHOLD) return 'var(--risk-critical)';
-  if (pct > MEDIUM_THRESHOLD) return 'var(--risk-caution)';
-  return 'var(--risk-clear)';
-}
-
 export function getRiskColorRaw(pct) {
-  if (pct > HIGH_THRESHOLD) return '#C95A6B';
-  if (pct > MEDIUM_THRESHOLD) return '#D19A4A';
-  return '#4F9A78';
+  if (pct > HIGH_THRESHOLD) return '#D45B54';
+  if (pct > MEDIUM_THRESHOLD) return '#D89A7B';
+  return '#5FA382';
 }
 
 export function getRiskBg(pct) {
-  if (pct > HIGH_THRESHOLD) return 'rgba(97,43,58,0.34)';
-  if (pct > MEDIUM_THRESHOLD) return 'rgba(209,154,74,0.14)';
-  return 'rgba(79,154,120,0.14)';
+  if (pct > HIGH_THRESHOLD) return 'rgba(143,45,45,0.30)';
+  if (pct > MEDIUM_THRESHOLD) return 'rgba(216,154,123,0.16)';
+  return 'rgba(95,163,130,0.14)';
 }
 
 export function getRiskBorder(pct) {
-  if (pct > HIGH_THRESHOLD) return 'rgba(201,90,107,0.38)';
-  if (pct > MEDIUM_THRESHOLD) return 'rgba(209,154,74,0.34)';
-  return 'rgba(79,154,120,0.34)';
+  if (pct > HIGH_THRESHOLD) return 'rgba(212,91,84,0.45)';
+  if (pct > MEDIUM_THRESHOLD) return 'rgba(216,154,123,0.38)';
+  return 'rgba(95,163,130,0.36)';
 }
 
-export function getRiskLabel(pct) {
-  if (pct > HIGH_THRESHOLD) return 'Flagged for Review';
-  if (pct > MEDIUM_THRESHOLD) return 'Inconclusive';
-  return 'Low Risk';
-}
-
+/**
+ * Threshold-derived risk band label.
+ * Never labels numeric medium-risk scores as a model-level "Inconclusive" verdict.
+ */
 export function getRiskLevel(pct) {
   if (pct > HIGH_THRESHOLD) return 'High Risk';
-  if (pct > MEDIUM_THRESHOLD) return 'Inconclusive';
+  if (pct > MEDIUM_THRESHOLD) return 'Medium Risk — Needs Review';
   return 'Low Risk';
-}
-
-export function getRiskGlow(pct) {
-  if (pct > HIGH_THRESHOLD) return 'rgba(201,90,107,0.24)';
-  if (pct > MEDIUM_THRESHOLD) return 'rgba(209,154,74,0.24)';
-  return 'rgba(79,154,120,0.24)';
 }
 
 const CRITICAL_KEYWORDS = ['critical', 'fake', 'manipulat', 'deepfake', 'synthetic', 'forged', 'altered'];

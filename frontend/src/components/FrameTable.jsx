@@ -63,7 +63,7 @@ export default function FrameTable({ framesRawStr }) {
                 <th
                   key={col.key}
                   title={col.title}
-                  className={`px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider text-text-1 ${col.center ? 'text-center' : ''}`}
+                  className={`px-3.5 py-3 text-xs font-bold text-text-1 ${col.center ? 'text-center' : ''}`}
                 >
                   {col.label}
                 </th>
@@ -79,7 +79,7 @@ export default function FrameTable({ framesRawStr }) {
                     return (
                       <td
                         key={col.key}
-                        className="px-3.5 py-2.5 font-mono font-black"
+                        className="px-3.5 py-2.5 font-mono font-semibold"
                         style={{ color: getRiskColorRaw(normalizeScore(value)) }}
                       >
                         {value}

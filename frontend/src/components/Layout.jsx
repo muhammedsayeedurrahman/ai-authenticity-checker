@@ -49,7 +49,7 @@ export default function Layout() {
       <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 bg-bg-card/95 backdrop-blur-md border-b border-border-dim">
         <Link to="/" className="flex items-center gap-2" title="ProofyX Home">
           <ProofyxMonogram size={26} />
-          <span className="font-mono font-semibold text-sm tracking-[0.12em] uppercase text-text-1">
+          <span className="font-mono font-semibold text-sm text-text-1">
             PROOFYX
           </span>
         </Link>
@@ -136,7 +136,7 @@ export default function Layout() {
       <footer className="md:pl-[72px] py-4 px-4 sm:px-8 text-xs text-text-3 border-t border-border-dim bg-bg-card/90 backdrop-blur-md relative z-10">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-text-1 tracking-wide uppercase font-mono text-[11px]">ProofyX</span>
+            <span className="font-semibold text-text-1 tracking-wide text-xs">ProofyX</span>
             <span>·</span>
             <span>Forensic Intelligence Platform</span>
           </div>

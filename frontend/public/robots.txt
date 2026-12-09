@@ -13,4 +13,4 @@ Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
 
-Sitemap: https://proofyx.unaux.com/sitemap.xml
+Sitemap: https://proofyx-gilt.vercel.app/sitemap.xml

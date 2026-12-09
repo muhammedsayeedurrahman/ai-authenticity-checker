@@ -211,10 +211,10 @@ export default function Sidebar({ open = true, onClose = () => {} }) {
           <ProofyxMonogram size={28} className="flex-shrink-0" />
           <SidebarLabel showLabel={showLabel}>
             <div className="flex flex-col leading-none">
-              <span className="text-[13px] font-mono font-semibold tracking-[0.12em] uppercase text-text-1">
+              <span className="text-[13px] font-semibold text-text-1">
                 PROOFYX
               </span>
-              <span className="text-[9.5px] font-mono text-accent mt-0.5 tracking-wider">
+              <span className="text-[11px] font-mono text-accent mt-0.5 tracking-wider">
                 FORENSIC LAB
               </span>
             </div>
@@ -226,7 +226,7 @@ export default function Sidebar({ open = true, onClose = () => {} }) {
           {NAV_GROUPS.map((group, idx) => (
             <div key={group.id} className="space-y-0.5">
               {showLabel ? (
-                <p className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-text-3 select-none">
+                <p className="px-3 pt-1 pb-1 text-xs font-semibold text-text-3 select-none">
                   {group.label}
                 </p>
               ) : (

@@ -272,7 +272,7 @@ export default function Compliance() {
               {slaClocks.map((c) => (
                 <div key={c.id} className="flex items-center justify-between p-2.5 rounded-lg bg-white/[0.02] border border-border-dim">
                   <div>
-                    <span className={`text-sm font-semibold uppercase ${SLA_STATUS_STYLES[c.effective_status] || 'text-text-2'}`}>
+                    <span className={`text-sm font-semibold ${SLA_STATUS_STYLES[c.effective_status] || 'text-text-2'}`}>
                       {c.effective_status.replace('_', ' ')}
                     </span>
                     <span className="text-xs text-text-3 ml-2 font-mono">due {c.due_at}</span>

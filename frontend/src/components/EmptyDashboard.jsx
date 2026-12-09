@@ -16,13 +16,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import { staggerFadeUp } from '../utils/animations';
 import { detectMediaRoute } from '../utils/format';
 import useForensicStore from '../store/useForensicStore';
+import { PROOFYX_MEDIA, clipProps } from '../data/mediaLibrary';
+import CinematicInstrumentVideo from './CinematicInstrumentVideo';
 
 const MODALITY_LINKS = [
-  { to: '/image',      label: 'Image Forensics',  icon: Image },
-  { to: '/video',      label: 'Video Deepfake',   icon: Film },
-  { to: '/audio',      label: 'Audio Biometrics', icon: Mic },
-  { to: '/document',   label: 'Document ELA',     icon: FileSearch },
-  { to: '/multimodal', label: 'Multimodal',       icon: Layers },
+  { to: '/image', label: 'Image Forensics', icon: Image },
+  { to: '/video', label: 'Video Deepfake', icon: Film },
+  { to: '/audio', label: 'Audio Biometrics', icon: Mic },
+  { to: '/document', label: 'Document ELA', icon: FileSearch },
+  { to: '/multimodal', label: 'Multimodal', icon: Layers },
 ];
 
 export default function EmptyDashboard() {
@@ -34,12 +36,12 @@ export default function EmptyDashboard() {
   const hasStatus = Array.isArray(systemStatus?.loaded_models);
   const loadedCount = hasStatus ? systemStatus.loaded_models.length : null;
   const statusLabel = isStatusLoading
-    ? 'Checking pipeline status…'
+    ? 'Checking engines…'
     : loadedCount === null
-      ? 'Pipeline status unknown'
+      ? 'Pipeline status unavailable'
       : loadedCount > 0
-        ? `System available · ${loadedCount} forensic model${loadedCount !== 1 ? 's' : ''} loaded`
-        : 'Pipeline unavailable';
+        ? `Engines Online · ${loadedCount} active`
+        : 'Engines Offline';
 
   const routeFile = useCallback((file) => {
     if (!file) return;
@@ -66,77 +68,81 @@ export default function EmptyDashboard() {
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
     >
-      {/* Header */}
-      <motion.div variants={staggerFadeUp} custom={0} className="space-y-2">
-        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-bg-inset border border-border-dim text-xs font-mono text-text-2">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              loadedCount && loadedCount > 0 ? 'bg-risk-clear' : 'bg-risk-caution'
-            }`}
-          />
-          {statusLabel}
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-text-1">
-          Start an investigation
-        </h1>
-        <p className="text-sm text-text-2 max-w-2xl leading-relaxed">
-          Upload an image, video, audio recording, or scanned document for forensic analysis. ProofyX scores each modality, surfaces visual or spectral evidence, and records an auditable trail.
-        </p>
-      </motion.div>
-
-      {/* Primary Upload Surface */}
+      {/* 2-Column Introductory Banner: Prominent Upload Left + Optical Instrument Right */}
       <motion.div
         variants={staggerFadeUp}
-        custom={1}
-        onClick={() => fileInputRef.current?.click()}
-        className={`card relative cursor-pointer border border-dashed text-center py-10 px-6 transition-colors ${
-          dragOver ? 'border-accent bg-accent-dim' : 'border-border-mid hover:border-accent/60'
-        }`}
+        custom={0}
+        className="card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center overflow-hidden relative"
       >
-        <span className="hud-corner top-3 left-3 border-t-2 border-l-2 rounded-tl" aria-hidden="true" />
-        <span className="hud-corner top-3 right-3 border-t-2 border-r-2 rounded-tr" aria-hidden="true" />
-        <span className="hud-corner bottom-3 left-3 border-b-2 border-l-2 rounded-bl" aria-hidden="true" />
-        <span className="hud-corner bottom-3 right-3 border-b-2 border-r-2 rounded-br" aria-hidden="true" />
+        <div className="lg:col-span-7 space-y-4">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-bg-inset border border-border-dim text-xs font-mono text-text-2">
+            <span
+              className={`w-2 h-2 rounded-full ${loadedCount && loadedCount > 0 ? 'bg-risk-clear' : 'bg-risk-caution'
+                }`}
+            />
+            {statusLabel}
+          </div>
+          <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-text-1">
+            Start an investigation
+          </h1>
+          <p className="text-sm text-text-2 leading-relaxed">
+            Upload an image, video, audio recording, or scanned document image (JPG, PNG, WEBP) for forensic analysis. ProofyX scores each modality, surfaces visual or spectral evidence, and records an auditable trail.
+          </p>
 
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*,video/*,audio/*"
-          onChange={handleFile}
-          className="hidden"
-          aria-label="Upload media file"
-        />
-
-        <div className="w-11 h-11 rounded-lg bg-bg-inset border border-border-dim text-accent flex items-center justify-center mx-auto mb-3">
-          <Upload size={20} />
+          {/* Compact Primary Dropzone */}
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            className={`relative cursor-pointer rounded-xl border border-dashed py-6 px-5 text-center transition-colors ${dragOver ? 'border-accent bg-accent-dim' : 'border-border-mid bg-bg-inset/70 hover:border-accent/60'
+              }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*,audio/*"
+              onChange={handleFile}
+              className="hidden"
+              aria-label="Upload media file"
+            />
+            <div className="w-10 h-10 rounded-lg bg-bg-card border border-border-dim text-accent flex items-center justify-center mx-auto mb-2.5">
+              <Upload size={18} />
+            </div>
+            <p className="text-sm font-semibold text-text-1">
+              Drop evidence file here or browse from device
+            </p>
+            <p className="text-[11px] font-mono text-text-3 mt-1 mb-4">
+              JPG · PNG · WEBP · MP4 · MOV · WAV · MP3 · FLAC
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
+                className="btn-primary text-xs"
+              >
+                New Analysis
+                <ArrowRight size={14} />
+              </button>
+              <Link
+                to="/legal"
+                onClick={(e) => e.stopPropagation()}
+                className="btn-ghost text-xs"
+              >
+                <Scale size={14} />
+                Open Legal Intelligence
+              </Link>
+            </div>
+          </div>
         </div>
-        <p className="text-sm font-semibold text-text-1">
-          Drop evidence file here or browse from device
-        </p>
-        <p className="text-xs font-mono text-text-3 mt-1 mb-5">
-          JPG · PNG · WEBP · MP4 · MOV · WAV · MP3 · FLAC
-        </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              fileInputRef.current?.click();
-            }}
-            className="btn-primary text-xs"
-          >
-            New Analysis
-            <ArrowRight size={14} />
-          </button>
-          <Link
-            to="/legal"
-            onClick={(e) => e.stopPropagation()}
-            className="btn-ghost text-xs"
-          >
-            <Scale size={14} />
-            Open Legal Intelligence
-          </Link>
+        {/* Right: cinematic optical-instrument footage (always dark, independent of app theme) */}
+        <div className="lg:col-span-5 h-[240px] sm:h-[280px] lg:h-[310px] rounded-xl bg-black border border-border-dim overflow-hidden relative [&_video]:!bg-black [&_img]:!bg-black">
+          <CinematicInstrumentVideo
+            {...clipProps(PROOFYX_MEDIA.explodedSupporting)}
+            eager
+            className="!aspect-auto h-full !rounded-none !shadow-none !bg-black"
+          />
         </div>
       </motion.div>
 

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   FileSearch,
@@ -19,11 +19,12 @@ import {
 } from 'lucide-react';
 import { fadeUp, staggerFadeUp } from '../utils/animations';
 import useForensicStore from '../store/useForensicStore';
+import useScanStep from '../hooks/useScanStep';
 import PageHeader from '../components/PageHeader';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ComplaintModal from '../components/ComplaintModal';
 import RiskGauge from '../components/RiskGauge';
-import SnakeLoader from '../components/SnakeLoader';
+import AnalysisStandbyPanel from '../components/AnalysisStandbyPanel';
 import { isFileAccepted } from '../utils/format';
 import { getRiskColorRaw, getRiskLevel } from '../utils/risk';
 
@@ -114,10 +115,10 @@ export default function DocumentAnalysis() {
   const [reverseSearch, setReverseSearch] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [complaintOpen, setComplaintOpen] = useState(false);
-  const [scanStepIndex, setScanStepIndex] = useState(0);
 
   const { systemStatus, documentAnalysis, runDocumentAnalysis, clearAnalysis } = useForensicStore();
   const { isAnalyzing, results, error } = documentAnalysis;
+  const scanStepIndex = useScanStep(isAnalyzing, SCAN_STEPS.length, 1800);
   const reverseSearchAvailable = systemStatus?.reverse_search_available;
 
   const handleLoadFile = useCallback((selectedFile) => {
@@ -138,17 +139,6 @@ export default function DocumentAnalysis() {
       type: selectedFile.type || 'image/jpeg',
     });
   }, []);
-
-  useEffect(() => {
-    if (!isAnalyzing) {
-      setScanStepIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setScanStepIndex((prev) => (prev + 1) % SCAN_STEPS.length);
-    }, 1800);
-    return () => clearInterval(interval);
-  }, [isAnalyzing]);
 
   const handleAnalyze = () => {
     if (file) runDocumentAnalysis(file, idType, idNumber, reverseSearchAvailable && reverseSearch);
@@ -366,7 +356,7 @@ export default function DocumentAnalysis() {
                       <Sparkles size={13} className="animate-spin text-accent" />
                       {SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[11px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -408,48 +398,26 @@ export default function DocumentAnalysis() {
               </button>
             </div>
           ) : !results ? (
-            <div className="card p-8 min-h-[480px] flex flex-col items-center justify-center text-center relative overflow-hidden">
-              <div className="max-w-md space-y-5 relative z-10">
-                <div className="flex items-center justify-center">
-                  <SnakeLoader
-                    width={9}
-                    speed={90}
-                    playing={isAnalyzing}
-                    snakeColor="#D89A7B"
-                    appleColor="#F3EEE5"
-                    className="gap-[3px]"
-                    dotClassName="size-2 rounded-[2px]"
-                  />
-                </div>
-                <div>
-                  <h3 className="text-lg font-black text-text-1">
-                    {isAnalyzing ? 'Scanning Document Forensics…' : 'Document Forensics Station Ready'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
-                    Upload an ID, receipt, or certificate to check for AI generation, digital
-                    tampering, and provenance credentials.
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-3 pt-2 text-left">
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-bold text-accent mb-1 flex items-center gap-1">
-                      <ScanLine size={13} /> ELA & Copy-Move
-                    </div>
-                    <p className="text-[11px] text-text-2">
-                      Classical forensic detection of splices and recompression seams.
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-semibold text-text-1 mb-1 flex items-center gap-1.5">
-                      <Fingerprint size={13} /> ID Checksum
-                    </div>
-                    <p className="text-[11px] text-text-2">
-                      Real Verhoeff checksum validation for Aadhaar numbers.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AnalysisStandbyPanel
+              isAnalyzing={isAnalyzing}
+              stageIndex={5}
+              eyebrow="DOCUMENT SCREENING (EXPERIMENTAL) · STANDBY"
+              analyzingTitle="Scanning Document Forensics…"
+              readyTitle="Document Forensics Station Ready"
+              description="Upload a scanned document image (JPG, PNG, WEBP) to inspect classical Error Level Analysis (ELA) seams and ID format checksums."
+              capabilities={[
+                {
+                  icon: ScanLine,
+                  title: 'ELA & Copy-Move',
+                  desc: 'Classical forensic inspection of localized edits and recompression seams.',
+                },
+                {
+                  icon: Fingerprint,
+                  title: 'ID Format Checks',
+                  desc: 'Verhoeff checksum validation for Aadhaar and format checks for PAN/Voter ID.',
+                },
+              ]}
+            />
           ) : (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
               {/* Verdict Banner */}
@@ -457,9 +425,9 @@ export default function DocumentAnalysis() {
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="label-tag text-[10px]">Document Classification</span>
+                      <span className="label-tag text-[11px]">Document Classification</span>
                       <span
-                        className="text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                        className="text-xs px-2.5 py-0.5 rounded-full font-bold"
                         style={{
                           color: getRiskColorRaw(results.risk_percent),
                           backgroundColor: `${getRiskColorRaw(results.risk_percent)}15`,
@@ -469,7 +437,7 @@ export default function DocumentAnalysis() {
                         {getRiskLevel(results.risk_percent)}
                       </span>
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
+                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-text-1 flex items-center gap-2.5">
                       <VerdictIcon className={`${verdictStyle.iconColor} flex-shrink-0`} size={30} />
                       {results.verdict}
                     </h2>
@@ -498,10 +466,10 @@ export default function DocumentAnalysis() {
                 <div className="card p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 text-text-3 mb-2">
                     <Fingerprint size={14} className="text-accent" />
-                    <span className="label-tag text-[10px]">Confidence</span>
+                    <span className="label-tag text-[11px]">Confidence</span>
                   </div>
                   <div>
-                    <div className="text-2xl font-black font-display text-text-1">
+                    <div className="text-2xl font-semibold tracking-[-0.02em] text-text-1">
                       {results.confidence || 'MEDIUM'}
                     </div>
                     <p className="text-xs text-text-2 mt-1">
@@ -513,7 +481,7 @@ export default function DocumentAnalysis() {
                 <div className="card p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 text-text-3 mb-2">
                     <ScanLine size={14} className="text-accent" />
-                    <span className="label-tag text-[10px]">Signals</span>
+                    <span className="label-tag text-[11px]">Signals</span>
                   </div>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between">

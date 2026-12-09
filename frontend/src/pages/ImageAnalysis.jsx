@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { fadeUp } from '../utils/animations';
 import useForensicStore from '../store/useForensicStore';
+import useScanStep from '../hooks/useScanStep';
 import PageHeader from '../components/PageHeader';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ComplaintModal from '../components/ComplaintModal';
@@ -30,7 +31,7 @@ import RiskGauge from '../components/RiskGauge';
 import CybercrimeRiskAdvisory from '../components/CybercrimeRiskAdvisory';
 import ComplianceLabelBadge from '../components/ComplianceLabelBadge';
 import ScoreBar from '../components/ScoreBar';
-import SnakeLoader from '../components/SnakeLoader';
+import AnalysisStandbyPanel from '../components/AnalysisStandbyPanel';
 import { isFileAccepted } from '../utils/format';
 import { getRiskColorRaw, getRiskLevel } from '../utils/risk';
 
@@ -66,7 +67,6 @@ export default function ImageAnalysis() {
   const [complaintOpen, setComplaintOpen] = useState(false);
   const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const [fileMeta, setFileMeta] = useState(null);
-  const [scanStepIndex, setScanStepIndex] = useState(0);
   const [showGradCam, setShowGradCam] = useState(true);
 
   const fileInputRef = useRef(null);
@@ -82,6 +82,7 @@ export default function ImageAnalysis() {
   } = useForensicStore();
 
   const { isAnalyzing, results, error } = imageAnalysis;
+  const scanStepIndex = useScanStep(isAnalyzing, SCAN_STEPS.length, 1800);
   const fastModeAvailable = systemStatus?.corefakenet_available;
   const reverseSearchAvailable = systemStatus?.reverse_search_available;
 
@@ -129,17 +130,6 @@ export default function ImageAnalysis() {
       if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isAnalyzing) {
-      setScanStepIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setScanStepIndex((prev) => (prev + 1) % SCAN_STEPS.length);
-    }, 1800);
-    return () => clearInterval(interval);
-  }, [isAnalyzing]);
 
   const handleAnalyze = () => {
     if (file && !isAnalyzing) {
@@ -310,7 +300,7 @@ export default function ImageAnalysis() {
                 <Cpu size={15} className="text-accent" />
                 <span className="label-tag">Inspection Pipeline</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-accent bg-accent-dim px-2.5 py-0.5 rounded-full">
+              <span className="text-[11px] font-mono font-bold text-accent bg-accent-dim px-2.5 py-0.5 rounded-full">
                 MULTI-MODEL ENSEMBLE
               </span>
             </div>
@@ -355,9 +345,9 @@ export default function ImageAnalysis() {
                           {opt.label}
                         </span>
                         <span
-                          className={`text-[9px] font-mono px-2 py-0.5 rounded-full font-bold tracking-wider ${
+                          className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold tracking-wider ${
                             selected
-                              ? 'bg-accent text-white'
+                              ? 'bg-accent text-[color:var(--bg-void)]'
                               : 'bg-accent-dim text-accent'
                           }`}
                         >
@@ -419,7 +409,7 @@ export default function ImageAnalysis() {
                       <Sparkles size={13} className="animate-spin text-accent" />
                       {SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[11px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -465,49 +455,26 @@ export default function ImageAnalysis() {
             </div>
           ) : !results ? (
             /* Futuristic Reference-Styled Empty Waiting State */
-            <div className="card p-8 min-h-[480px] flex flex-col items-center justify-center text-center relative overflow-hidden">
-              <div className="max-w-md space-y-5 relative z-10">
-                <div className="flex items-center justify-center">
-                  <SnakeLoader
-                    width={9}
-                    speed={90}
-                    playing={isAnalyzing}
-                    snakeColor="#D89A7B"
-                    appleColor="#F3EEE5"
-                    className="gap-[3px]"
-                    dotClassName="size-2 rounded-[2px]"
-                  />
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-black text-text-1">
-                    {isAnalyzing ? 'Running Deep Neural Verification…' : 'Forensic Intelligence Station Ready'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
-                    Upload an image on the left to activate multi-model neural verification, spatial Grad-CAM attention maps, and web cross-referencing.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-2 text-left">
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-semibold text-accent mb-1 flex items-center gap-1.5">
-                      <Layers size={13} /> Multi-Model Ensemble
-                    </div>
-                    <p className="text-[11px] text-text-2 leading-relaxed">
-                      Vision Transformer, CLIP, &amp; 2D FFT spectral verification.
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-semibold text-text-1 mb-1 flex items-center gap-1.5">
-                      <Sparkles size={13} className="text-accent" /> Grad-CAM Heatmap
-                    </div>
-                    <p className="text-[11px] text-text-2 leading-relaxed">
-                      Spatial heatmaps identifying synthetic generation artifacts.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AnalysisStandbyPanel
+              isAnalyzing={isAnalyzing}
+              stageIndex={3}
+              eyebrow="IMAGE FORENSICS · OPTICAL STANDBY"
+              analyzingTitle="Running Deep Neural Verification…"
+              readyTitle="Forensic Intelligence Station Ready"
+              description="Upload an image on the left to run multi-model neural verification, spatial Grad-CAM attention maps, and EXIF metadata inspection."
+              capabilities={[
+                {
+                  icon: Layers,
+                  title: 'Multi-Model Ensemble',
+                  desc: 'Vision Transformer, CLIP, & 2D FFT spectral verification.',
+                },
+                {
+                  icon: Eye,
+                  title: 'Grad-CAM Heatmap',
+                  desc: 'Spatial saliency overlays highlighting localized manipulation cues.',
+                },
+              ]}
+            />
           ) : (
             /* Results Hub */
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
@@ -524,9 +491,9 @@ export default function ImageAnalysis() {
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="label-tag text-[10px]">Classification Verdict</span>
+                      <span className="label-tag text-[11px]">Classification Verdict</span>
                       <span
-                        className="text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                        className="text-xs px-2.5 py-0.5 rounded-full font-bold"
                         style={{
                           color: getRiskColorRaw(results.risk_percent),
                           backgroundColor: `${getRiskColorRaw(results.risk_percent)}15`,
@@ -536,7 +503,7 @@ export default function ImageAnalysis() {
                         {getRiskLevel(results.risk_percent)}
                       </span>
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
+                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-text-1 flex items-center gap-2.5">
                       {results.verdict === 'AI-GENERATED' ? (
                         <ShieldAlert className="text-rose-600 flex-shrink-0" size={30} />
                       ) : (
@@ -573,10 +540,10 @@ export default function ImageAnalysis() {
                 <div className="card p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 text-text-3 mb-2">
                     <Cpu size={14} className="text-accent" />
-                    <span className="label-tag text-[10px]">{isFastMode ? 'Model Verdict' : 'Model Consensus'}</span>
+                    <span className="label-tag text-[11px]">{isFastMode ? 'Model Verdict' : 'Model Consensus'}</span>
                   </div>
                   <div>
-                    <div className="text-2xl font-black font-display text-text-1">
+                    <div className="text-2xl font-semibold tracking-[-0.02em] text-text-1">
                       {results.model_agreement || 'High'}
                     </div>
                     <p className="text-xs text-text-2 mt-1">
@@ -594,7 +561,7 @@ export default function ImageAnalysis() {
                 <div className="card p-4 flex flex-col justify-between">
                   <div className="flex items-center gap-2 text-text-3 mb-2">
                     <Sliders size={14} className="text-accent" />
-                    <span className="label-tag text-[10px]">Telemetry</span>
+                    <span className="label-tag text-[11px]">Telemetry</span>
                   </div>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between">

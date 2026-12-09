@@ -11,11 +11,6 @@ vi.mock('../services/supabase', () => ({
 // Mock the logo import
 vi.mock('../assets/logo.jpeg', () => ({ default: 'logo.jpeg' }));
 
-// Mock NeuralBackground (Three.js won't work in jsdom)
-vi.mock('../components/NeuralBackground', () => ({
-  default: () => null,
-}));
-
 describe('App', () => {
   beforeEach(() => {
     vi.clearAllMocks();

@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 .vercel
 .env*.local
+.env*
+
+# Untouched source footage (large, not committed)
+media-src/

@@ -79,7 +79,7 @@ export default function SystemStatus() {
                   {value}
                 </span>
               ) : (
-                <p className="font-mono text-lg font-semibold uppercase text-text-1">
+                <p className="font-mono text-lg font-semibold text-text-1">
                   {value}
                 </p>
               )}
@@ -162,7 +162,7 @@ export default function SystemStatus() {
             },
           ].map(({ label, value, mono }) => (
             <div key={label} className="inset-panel px-3.5 py-2.5 flex flex-col gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-text-3">{label}</span>
+              <span className="text-xs font-semibold text-text-3">{label}</span>
               <span className={`text-xs font-semibold ${mono ? 'font-mono text-text-1' : 'text-text-1'}`}>
                 {value}
               </span>

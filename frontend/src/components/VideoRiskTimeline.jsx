@@ -14,7 +14,7 @@ function ChartTooltip({ active, payload }) {
   return (
     <div className="p-2.5 rounded-xl bg-bg-elevated border border-border-mid shadow-md text-xs">
       <p className="text-text-3 font-semibold mb-0.5">Frame {frame} &middot; {time}</p>
-      <p className="font-mono font-black" style={{ color: getRiskColorRaw(risk) }}>
+      <p className="font-mono font-semibold" style={{ color: getRiskColorRaw(risk) }}>
         {risk.toFixed(1)}% risk
       </p>
     </div>

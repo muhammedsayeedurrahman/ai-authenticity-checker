@@ -53,7 +53,7 @@ export default function Signup() {
 
         {/* Email */}
         <div>
-          <label htmlFor="email" className="block text-xs font-semibold mb-1.5 uppercase tracking-wider text-text-2">
+          <label htmlFor="email" className="block text-xs font-semibold mb-1.5 text-text-2">
             Email
           </label>
           <div className="relative">
@@ -72,7 +72,7 @@ export default function Signup() {
 
         {/* Password */}
         <div>
-          <label htmlFor="password" className="block text-xs font-semibold mb-1.5 uppercase tracking-wider text-text-2">
+          <label htmlFor="password" className="block text-xs font-semibold mb-1.5 text-text-2">
             Password
           </label>
           <div className="relative">
@@ -100,7 +100,7 @@ export default function Signup() {
 
         {/* Confirm Password */}
         <div>
-          <label htmlFor="confirm" className="block text-xs font-semibold mb-1.5 uppercase tracking-wider text-text-2">
+          <label htmlFor="confirm" className="block text-xs font-semibold mb-1.5 text-text-2">
             Confirm Password
           </label>
           <div className="relative">

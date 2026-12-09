@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Geometric architectural monogram for ProofyX — brushed champagne-gold
+ * Geometric architectural monogram for ProofyX — burnished copper
  * precision optical frame & evidence prism.
  */
 export default function ProofyxMonogram({ size = 28, className = '' }) {
@@ -21,28 +21,28 @@ export default function ProofyxMonogram({ size = 28, className = '' }) {
         width="29"
         height="29"
         rx="4"
-        fill="#101721"
-        stroke="#C6A66A"
+        fill="#0E0E0D"
+        stroke="#D89A7B"
         strokeOpacity="0.65"
         strokeWidth="1.2"
       />
       {/* Outer optical precision diamond */}
       <path
         d="M16 5.5L26.5 16L16 26.5L5.5 16L16 5.5Z"
-        stroke="#C6A66A"
+        stroke="#D89A7B"
         strokeWidth="1.35"
       />
       {/* Inner smoked-glass evidence plane */}
       <path
         d="M16 10.5L21.5 16L16 21.5L10.5 16L16 10.5Z"
-        fill="#612B3A"
-        fillOpacity="0.85"
-        stroke="#F0EDE5"
-        strokeOpacity="0.7"
+        fill="#8F2D2D"
+        fillOpacity="0.82"
+        stroke="#F3EEE5"
+        strokeOpacity="0.72"
         strokeWidth="1"
       />
       {/* Center datum point */}
-      <circle cx="16" cy="16" r="1.5" fill="#F0EDE5" />
+      <circle cx="16" cy="16" r="1.5" fill="#F3EEE5" />
     </svg>
   );
 }

@@ -129,17 +129,17 @@ html {
   transform: translateY(-0.5px);
 }
 
-/* ─── Typography Helpers ──────────────────────────────────────────── */
+/* ─── Typography helpers (tokens live in index.css) ─── */
 .lp-font-editorial {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--font-serif);
 }
 
 .lp-font-ui {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .lp-font-mono {
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 
 /* ─── Volumetric Optical Prism Light Beams (Hero Visual Effects) ──── */

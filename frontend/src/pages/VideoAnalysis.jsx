@@ -26,10 +26,11 @@ import ComplaintModal from '../components/ComplaintModal';
 import RiskGauge from '../components/RiskGauge';
 import CybercrimeRiskAdvisory from '../components/CybercrimeRiskAdvisory';
 import ComplianceLabelBadge from '../components/ComplianceLabelBadge';
-import SnakeLoader from '../components/SnakeLoader';
+import AnalysisStandbyPanel from '../components/AnalysisStandbyPanel';
 import FrameTable from '../components/FrameTable';
 import VideoRiskTimeline from '../components/VideoRiskTimeline';
 import useForensicStore from '../store/useForensicStore';
+import useScanStep from '../hooks/useScanStep';
 import { isFileAccepted } from '../utils/format';
 import { getRiskColorRaw, getRiskLevel } from '../utils/risk';
 
@@ -74,7 +75,6 @@ export default function VideoAnalysis() {
   const [videoUrl, setVideoUrl] = useState(null);
   const [fileMeta, setFileMeta] = useState(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const [scanStepIndex, setScanStepIndex] = useState(0);
   const [complaintOpen, setComplaintOpen] = useState(false);
 
   const fileInputRef = useRef(null);
@@ -91,6 +91,7 @@ export default function VideoAnalysis() {
   } = useForensicStore();
 
   const { isAnalyzing, results, error } = videoAnalysis;
+  const scanStepIndex = useScanStep(isAnalyzing, VIDEO_SCAN_STEPS.length, 2200);
   const fastModeAvailable = systemStatus?.corefakenet_available;
 
   const handleLoadFile = useCallback((selectedFile) => {
@@ -130,17 +131,6 @@ export default function VideoAnalysis() {
       if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isAnalyzing) {
-      setScanStepIndex(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setScanStepIndex((prev) => (prev + 1) % VIDEO_SCAN_STEPS.length);
-    }, 2200);
-    return () => clearInterval(interval);
-  }, [isAnalyzing]);
 
   const handleAnalyze = () => {
     if (file && !isAnalyzing) {
@@ -283,7 +273,7 @@ export default function VideoAnalysis() {
                 <Settings2 size={15} className="text-accent" />
                 <span className="label-tag">Temporal Parameters</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
                 TEMPORAL v2.3
               </span>
             </div>
@@ -329,13 +319,13 @@ export default function VideoAnalysis() {
                           {opt.label}
                         </span>
                         <span
-                          className={`text-[9px] font-mono px-2 py-0.5 rounded-full font-bold tracking-wider ${
+                          className={`text-[11px] font-mono px-2 py-0.5 rounded-full font-bold tracking-wider ${
                             opt.warn
                               ? selected
                                 ? 'bg-amber-500 text-white'
                                 : 'bg-amber-100 text-amber-800'
                               : selected
-                                ? 'bg-accent text-white'
+                                ? 'bg-accent text-[color:var(--bg-void)]'
                                 : 'bg-accent-dim text-accent'
                           }`}
                         >
@@ -373,7 +363,7 @@ export default function VideoAnalysis() {
                       <Sparkles size={13} className="animate-spin text-accent" />
                       {VIDEO_SCAN_STEPS[scanStepIndex]}
                     </span>
-                    <span className="text-[10px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
+                    <span className="text-[11px] font-mono text-accent font-bold">STEP {scanStepIndex + 1}/4</span>
                   </div>
                   <div className="progress-indeterminate-track" />
                 </div>
@@ -405,50 +395,26 @@ export default function VideoAnalysis() {
               </button>
             </div>
           ) : !results ? (
-            /* Futuristic Video Station Empty State */
-            <div className="card p-8 min-h-[480px] flex flex-col items-center justify-center text-center relative overflow-hidden">
-              <div className="max-w-md space-y-5 relative z-10">
-                <div className="flex items-center justify-center">
-                  <SnakeLoader
-                    width={9}
-                    speed={90}
-                    playing={isAnalyzing}
-                    snakeColor="#D89A7B"
-                    appleColor="#F3EEE5"
-                    className="gap-[3px]"
-                    dotClassName="size-2 rounded-[2px]"
-                  />
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-black text-text-1">
-                    {isAnalyzing ? 'Decoding Temporal Signal…' : 'Temporal Deepfake Station Ready'}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-text-2 mt-1.5 leading-relaxed">
-                    Upload a video to decode frame streams, calculate temporal consistency curves, and evaluate face-swapping manipulation.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-2 text-left">
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-bold text-accent mb-1 flex items-center gap-1">
-                      <BarChart2 size={13} /> Temporal Risk Curve
-                    </div>
-                    <p className="text-[11px] text-text-2">
-                      Visual second-by-second manipulation probability trajectory.
-                    </p>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-bg-elevated border border-border-dim hover:border-border-glow transition-colors shadow-sm">
-                    <div className="text-xs font-semibold text-text-1 mb-1 flex items-center gap-1.5">
-                      <Activity size={13} /> Frame Matrix
-                    </div>
-                    <p className="text-[11px] text-text-2">
-                      Detailed breakdown of every extracted frame with model scores.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AnalysisStandbyPanel
+              isAnalyzing={isAnalyzing}
+              stageIndex={2}
+              eyebrow="VIDEO FORENSICS · TEMPORAL STANDBY"
+              analyzingTitle="Decoding Temporal Signal…"
+              readyTitle="Temporal Deepfake Station Ready"
+              description="Upload a video to sample keyframes, chart temporal risk trajectories, and inspect frame-by-frame discontinuities."
+              capabilities={[
+                {
+                  icon: BarChart2,
+                  title: 'Temporal Risk Curve',
+                  desc: 'Chronological manipulation probability trajectory across sampled keyframes.',
+                },
+                {
+                  icon: Activity,
+                  title: 'Frame Matrix',
+                  desc: 'Per-frame breakdown with individual model risk scores and timestamps.',
+                },
+              ]}
+            />
           ) : (
             /* Results Hub */
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
@@ -462,9 +428,9 @@ export default function VideoAnalysis() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="label-tag text-[10px]">Video Forensic Classification</span>
+                    <span className="label-tag text-[11px]">Video Forensic Classification</span>
                     <span
-                      className="text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                      className="text-xs px-2.5 py-0.5 rounded-full font-bold"
                       style={{
                         color: getRiskColorRaw(results.risk_percent || 0),
                         backgroundColor: `${getRiskColorRaw(results.risk_percent || 0)}15`,
@@ -475,7 +441,7 @@ export default function VideoAnalysis() {
                     </span>
                     {results.fusion_mode && (
                       <span
-                        className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ${
+                        className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${
                           results.fusion_mode === 'corefakenet_fast'
                             ? 'bg-amber-100 text-amber-800 border-amber-200'
                             : 'bg-accent-dim text-accent border-border-dim'
@@ -490,7 +456,7 @@ export default function VideoAnalysis() {
                       </span>
                     )}
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-text-1 flex items-center gap-2.5">
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-text-1 flex items-center gap-2.5">
                     {results.risk_percent > 50 ? (
                       <ShieldAlert className="text-rose-600 flex-shrink-0" size={30} />
                     ) : (
@@ -532,30 +498,30 @@ export default function VideoAnalysis() {
 
                 <div className="sm:col-span-7 card p-5 flex flex-col justify-between space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="label-tag text-[10px]">Frame Telemetry</span>
-                    <span className="text-[10px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
+                    <span className="label-tag text-[11px]">Frame Telemetry</span>
+                    <span className="text-[11px] font-mono font-bold text-accent bg-accent-dim px-2 py-0.5 rounded-full">
                       {fps} FPS SAMPLING
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2">
                     <div className="p-3 rounded-xl bg-bg-inset border border-border-dim text-center shadow-sm">
-                      <p className="text-lg font-black font-mono text-text-1">
+                      <p className="text-lg font-semibold font-mono text-text-1">
                         {results.total_frames_analyzed || 0}
                       </p>
-                      <p className="text-[9px] text-text-3 font-bold uppercase tracking-wider mt-0.5">Analyzed</p>
+                      <p className="text-xs text-text-3 font-bold mt-0.5">Analyzed</p>
                     </div>
                     <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-center">
-                      <p className="text-lg font-black font-mono text-rose-600">
+                      <p className="text-lg font-semibold font-mono text-rose-600">
                         {results.fake_frames || 0}
                       </p>
-                      <p className="text-[9px] text-rose-700 font-bold uppercase tracking-wider mt-0.5">Manipulated</p>
+                      <p className="text-xs text-rose-700 font-bold mt-0.5">Manipulated</p>
                     </div>
                     <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
-                      <p className="text-lg font-black font-mono text-emerald-600">
+                      <p className="text-lg font-semibold font-mono text-emerald-600">
                         {results.real_frames || 0}
                       </p>
-                      <p className="text-[9px] text-emerald-700 font-bold uppercase tracking-wider mt-0.5">Authentic</p>
+                      <p className="text-xs text-emerald-700 font-bold mt-0.5">Authentic</p>
                     </div>
                   </div>
 

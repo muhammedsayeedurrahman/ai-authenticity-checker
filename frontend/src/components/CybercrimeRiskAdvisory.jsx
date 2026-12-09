@@ -42,7 +42,7 @@ export default function CybercrimeRiskAdvisory({ risk }) {
         </p>
       )}
       {risk.disclaimer && (
-        <p className="text-[10px] mt-2 italic text-text-3">
+        <p className="text-[11px] mt-2 italic text-text-3">
           {risk.disclaimer}
         </p>
       )}
