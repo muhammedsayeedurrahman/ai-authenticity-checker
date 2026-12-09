@@ -99,3 +99,43 @@ That claim is gone.
 prism render, both re-extracted with their alpha channels intact) and the five
 generated figures. Regenerate figures with `make_pitch_figures.py`; do not edit
 the PNGs by hand.
+
+---
+
+# CIIC incubation deck (₹8 lakh ask)
+
+**Build:** `python scripts/make_ciic_figures.py && python scripts/build_ciic_deck.py`
+**Output:** `ProofyX_CIIC_Deck.pptx` / `.pdf` — 13 presented slides + 2 appendix.
+**Strategy behind it:** `CIIC_STRATEGY.md` (also published as a web page).
+
+The builder is data-driven: slide 7's spot-check rows and slide 5's demo image
+are read from `assets/sample_batch_indomain.json`, `assets/sample_batch_fast.json`
+and `assets/real_gradcam_indomain.json`. Re-run the batch scripts (see
+`CIIC_STRATEGY.md` §5B-ii) and rebuild; the deck updates itself. A Grad-CAM is
+only shown as "real output" if the recorded verdict on that fake is correct.
+
+## Before the CIIC meeting
+
+1. **Demo only with in-domain portrait samples.** On 24 OpenFake images
+   (illustrations, scenes) the live build scored 50% — chance. On portrait
+   deepfakes it is what slide 7 says. Pick two known fakes from
+   `data/samples/Hemg_deepfake_and_real_images/fake` or
+   `JamieWithofs_Deepfake_and_real_images/fake`, verify them the morning of
+   the meeting, and keep the 60-second recording as fallback.
+2. **Say both latency numbers.** 564 ms is the model forward; the API path is
+   ~5–6 s per image on a laptop CPU because of face detection and preprocessing.
+3. **Slide 13 team roles** are inferred from repository ownership; confirm
+   names, departments, years and who is full-time.
+4. **Fix the public website** before sending the link (99.4%, < 2 s,
+   court-admissible, custody chain).
+5. **Run `scripts/eval_adversarial.py`** and commit the results if there is
+   time — it turns an amber row on slide 7 teal.
+
+## Claims corrected in this pass (both decks)
+
+- Verdict labels are two-class (`AI-GENERATED` ≥ 0.60 / `AUTHENTIC`) plus a
+  HIGH/MEDIUM/LOW confidence band. The earlier "four-tier verdict" was wrong
+  and has been removed from both decks.
+- The confusion matrix on slide 7 is **reconstructed** from the reported
+  precision/recall/accuracy (TP 126, FN 40, FP 18, TN 148) and says so. Replace
+  it with the committed eval output in month 1.
