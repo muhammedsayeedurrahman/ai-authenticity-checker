@@ -551,17 +551,17 @@ def s05_product(prs):
                 Inches(0.58), [(body, 11, MUTED, False)], line=1.26)
         y += Inches(0.88)
 
-    verdicts = [("LIKELY MANIPULATED", MAGENTA), ("POSSIBLY MANIPULATED", AMBER),
-                ("UNCERTAIN", MUTED), ("LIKELY AUTHENTIC", TEAL)]
+    verdicts = [("AI-GENERATED  (risk ≥ 0.60)", MAGENTA), ("AUTHENTIC  (risk < 0.60)", TEAL),
+                ("CONFIDENCE  HIGH · MEDIUM · LOW", AMBER)]
     x = ML
     for label, colour in verdicts:
-        w = Inches(0.30 + 0.083 * len(label))
+        w = Inches(0.30 + 0.078 * len(label))
         pill(s, x, Inches(6.10), label, w=w, fill=None, outline=colour,
              colour=colour, size=10)
         x += w + Inches(0.12)
     textbox(s, ML, Inches(6.62), Inches(5.8), Inches(0.4),
-            [("Four-tier verdict — we say 'uncertain' when we are, rather than "
-              "forcing a coin-flip.", 10.5, MUTED, False)], line=1.25)
+            [("Verdict plus a separate confidence band, so a 0.55 never reads like a 0.95.",
+              10.5, MUTED, False)], line=1.25)
     notes(s, "40s. If there is a laptop in the room, demo instead of showing "
              "this: upload one fake, land on the heatmap. 60 seconds, one flow.")
     return s
