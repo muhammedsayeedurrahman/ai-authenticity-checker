@@ -243,7 +243,7 @@ def _download_and_extract_wilddeepfake():
         for tar_path in glob.glob(os.path.join(src, "*.tar.gz")):
             print(f"  extracting {os.path.basename(tar_path)}...")
             with tarfile.open(tar_path) as tf:
-                tf.extractall(dest)
+                tf.extractall(dest, filter="data")
 
     return DATA_CACHE_DIR
 

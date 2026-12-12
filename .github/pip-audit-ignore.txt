@@ -1,0 +1,131 @@
+# Accepted dependency advisories (baseline, NOT a clean bill of health).
+#
+# CI runs `pip-audit` on the installed test environment and fails on any advisory
+# that is not listed here, so a NEW vulnerable dependency breaks the build.
+#
+# Every entry below was reported by pip-audit on the baseline date and has NOT been
+# individually triaged. Most have a fixed release that the version ranges in
+# requirements*.txt currently exclude (Pillow<12, transformers<5, cryptography<47).
+# Burn this list down by widening those ranges and re-running the test suite, then
+# delete the matching lines. One ID per line, `#` starts a comment.
+#
+# Baseline date: 2026-12-09, pip-audit run against a Python 3.12 environment.
+# CI uses Python 3.11, so resolved versions can differ; an ID missing here fails closed.
+
+
+# cryptography 46.0.7
+GHSA-537c-gmf6-5ccf  # fix: 48.0.1
+PYSEC-2026-3552  # fix: 50.0.0
+PYSEC-2026-3553  # fix: 49.0.0
+PYSEC-2026-3554  # fix: 49.0.0
+
+# filelock 4.2.4
+CVE-2026-144333  # fix: 4.3.0
+CVE-2026-144334  # fix: 4.3.0
+CVE-2026-144335  # fix: 4.3.0
+CVE-2026-144336  # fix: 4.3.0
+CVE-2026-144338  # fix: 4.3.0
+CVE-2026-144339  # fix: 4.3.0
+CVE-2026-144340  # fix: 4.3.0
+CVE-2026-144342  # fix: 4.3.0
+CVE-2026-144349  # fix: 4.3.0
+CVE-2026-144350  # fix: 4.3.0
+CVE-2026-144351  # fix: 4.3.0
+CVE-2026-144352  # fix: 4.3.0
+CVE-2026-144353  # fix: 4.3.0
+CVE-2026-144381  # fix: 4.3.0
+CVE-2026-144382  # fix: 4.3.0
+CVE-2026-144383  # fix: 4.3.0
+CVE-2026-144384  # fix: 4.3.0
+CVE-2026-144385  # fix: 4.3.0
+CVE-2026-144386  # fix: 4.3.0
+CVE-2026-144387  # fix: 4.3.0
+CVE-2026-144388  # fix: 4.3.0
+CVE-2026-144389  # fix: 4.3.0
+CVE-2026-144391  # fix: 4.3.0
+CVE-2026-144392  # fix: 4.3.0
+CVE-2026-144393  # fix: 4.3.0
+CVE-2026-144394  # fix: 4.3.0
+CVE-2026-144395  # fix: 4.3.0
+CVE-2026-144403  # fix: 4.3.0
+CVE-2026-144404  # fix: 4.3.0
+CVE-2026-144405  # fix: 4.2.12
+
+# pillow 11.3.0
+CVE-2026-112390  # fix: 13.0.0
+CVE-2026-112391  # fix: 13.0.0
+CVE-2026-112393  # fix: 13.0.0
+CVE-2026-112395  # fix: 13.0.0
+CVE-2026-112399  # fix: 13.0.0
+CVE-2026-112400  # fix: 13.0.0
+CVE-2026-112401  # fix: 13.0.0
+CVE-2026-112404  # fix: 13.0.0
+CVE-2026-112406  # fix: 13.0.0
+CVE-2026-112891  # fix: 13.0.0
+CVE-2026-112892  # fix: 13.0.0
+CVE-2026-112893  # fix: 13.0.0
+CVE-2026-112894  # fix: 13.0.0
+CVE-2026-112895  # fix: 13.0.0
+CVE-2026-112897  # fix: 13.0.0
+CVE-2026-112899  # fix: 13.0.0
+CVE-2026-112900  # fix: 13.0.0
+CVE-2026-128066  # fix: 13.0.0
+CVE-2026-128067  # fix: 13.0.0
+CVE-2026-96638  # fix: 13.0.0
+CVE-2026-96640  # fix: 13.0.0
+CVE-2026-96778  # fix: 13.0.0
+GHSA-78g4-xqwv-q3g8  # fix: 13.0.0
+PYSEC-2026-165  # fix: 12.2.0
+PYSEC-2026-2249  # fix: 12.1.1
+PYSEC-2026-2250  # fix: 12.2.0
+PYSEC-2026-2251  # fix: 12.2.0
+PYSEC-2026-2252  # fix: 12.2.0
+PYSEC-2026-2253  # fix: 12.3.0
+PYSEC-2026-2254  # fix: 12.3.0
+PYSEC-2026-2255  # fix: 12.3.0
+PYSEC-2026-2256  # fix: 12.3.0
+PYSEC-2026-2257  # fix: 12.3.0
+PYSEC-2026-2874  # fix: 12.2.0
+PYSEC-2026-3451  # fix: 12.3.0
+PYSEC-2026-3453  # fix: 12.3.0
+PYSEC-2026-3454  # fix: 12.3.0
+PYSEC-2026-3493  # fix: 12.3.0
+PYSEC-2026-3494  # fix: 12.3.0
+PYSEC-2026-3495  # fix: 12.3.0
+PYSEC-2026-3496  # fix: 12.3.0
+PYSEC-2026-4326  # fix: 13.0.0
+PYSEC-2026-4327  # fix: 13.0.0
+PYSEC-2026-4328  # fix: 13.0.0
+PYSEC-2026-4329  # fix: 13.0.0
+PYSEC-2026-4330  # fix: 13.0.0
+PYSEC-2026-4331  # fix: 13.0.0
+PYSEC-2026-4332  # fix: 13.0.0
+PYSEC-2026-4334  # fix: 13.0.0
+PYSEC-2026-4335  # fix: 13.0.0
+PYSEC-2026-4336  # fix: 13.0.0
+PYSEC-2026-4337  # fix: 13.0.0
+PYSEC-2026-4338  # fix: 13.0.0
+PYSEC-2026-4339  # fix: 13.0.0
+PYSEC-2026-4340  # fix: 13.0.0
+PYSEC-2026-4341  # fix: 13.0.0
+PYSEC-2026-4342  # fix: 13.0.0
+PYSEC-2026-4343  # fix: 13.0.0
+PYSEC-2026-4363  # fix: 13.0.0
+
+# pytest 8.4.2
+PYSEC-2026-1845  # fix: 9.0.3
+
+# setuptools 78.1.0
+GHSA-xmj3-9gf7-h52w  # fix: 84.1.0
+PYSEC-2025-49  # fix: 78.1.1
+PYSEC-2026-3447  # fix: 83.0.0
+
+# transformers 4.57.6
+PYSEC-2025-217  # fix: none
+PYSEC-2026-2288  # fix: 5.0.0
+PYSEC-2026-2288  # fix: 5.0.0rc3
+PYSEC-2026-2289  # fix: 5.3.0
+PYSEC-2026-2290  # fix: 5.5.0
+PYSEC-2026-2290  # fix: none
+PYSEC-2026-3929  # fix: 5.10.0
+PYSEC-2026-4174  # fix: none
