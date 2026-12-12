@@ -1,3 +1,5 @@
+> **Status (2026-12-09):** this document predates the React frontend. The UI is a React 18 + Vite single-page app in `frontend/`; Gradio is no longer used, so the Gradio sections below are historical. For current behaviour see `MODEL_CARD.md` (models and fusion), `SECURITY_ARCHITECTURE.md` and `THREAT_MODEL.md`.
+
 # ProofyX Architecture: FastAPI + Gradio
 
 *Version 2.0 | April 2026*
